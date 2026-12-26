@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hult Prize UCEK</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+h1,h2,h3,p{margin:0}
+button{font-family:inherit;cursor:pointer}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.chipx{transition:transform .2s ease}
+.chipx:hover{transform:rotate(-2.5deg) scale(1.05)}
+.marqwrap:hover .marq{animation-play-state:paused}
+.marq{display:flex;width:max-content;animation:marq 40s linear infinite}
+@keyframes marq{to{transform:translateX(-50%)}}
+.popin{animation:popin .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes popin{from{opacity:0;transform:scale(.3) rotate(-16deg)}}
+.glow{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.3)}}
+.ctl{border:1px solid currentColor;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+.acc{display:flex;gap:10px;height:400px}
+.vt{writing-mode:vertical-rl;transform:rotate(180deg)}
+@media (max-width:700px){.acc{flex-direction:column;height:auto}.vt{writing-mode:horizontal-tb;transform:none}}
+@media (prefers-reduced-motion:reduce){.marq,.glow,.popin{animation:none}.chipx{transition:none}}
+</style>
+</helmet>
+
+<div id="top" style="background: {{t.bg}}; color: {{t.ink}}; font-family: 'DM Sans', system-ui, sans-serif; min-height: 100%; overflow-x: clip">
+
+<header style="position: sticky; top: 0; z-index: 30; background: {{t.navBg}}; backdrop-filter: blur(12px); border-bottom: 1px solid {{t.line}}">
+<div style="max-width: 1360px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.02em">
+<span style="width: 34px; height: 34px; border-radius: 50%; background: {{t.a1}}; color: {{t.onA1}}; display: grid; place-items: center; font-size: 18px">H</span>
+Hult Prize UCEK
+</a>
+<nav aria-label="Sections" style="display: flex; flex-wrap: wrap; gap: 6px 18px; margin-left: auto; font-size: 15px; font-weight: 500">
+<a href="#board" style="text-decoration: none">Board</a>
+<a href="#wall" style="text-decoration: none">Swipe</a>
+<a href="#journey" style="text-decoration: none">Road</a>
+<a href="#persona" style="text-decoration: none">Persona</a>
+<a href="#magnets" style="text-decoration: none">Magnets</a>
+<a href="#backers" style="text-decoration: none">Backers</a>
+<a href="#team" style="text-decoration: none">Team</a>
+<a href="#ticket" style="text-decoration: none">Ticket</a>
+</nav>
+<div role="group" aria-label="Colour mode" style="display: flex; gap: 4px; padding: 4px; border: 1px solid {{t.line}}; border-radius: 999px">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
