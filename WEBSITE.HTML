@@ -2,12 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hult Prize UCEK</title>
-<script src="./support.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -20,6 +16,8 @@ a{color:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .chipx{transition:transform .2s ease}
 .chipx:hover{transform:rotate(-2.5deg) scale(1.05)}
+.jcard{transition:transform .25s ease,box-shadow .25s ease}
+.jcard:hover{transform:translateY(-6px) rotate(-.8deg);box-shadow:0 18px 40px rgba(0,0,0,.22)}
 .marqwrap:hover .marq{animation-play-state:paused}
 .marq{display:flex;width:max-content;animation:marq 40s linear infinite}
 @keyframes marq{to{transform:translateX(-50%)}}
@@ -33,25 +31,1202 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid curre
 @media (max-width:700px){.acc{flex-direction:column;height:auto}.vt{writing-mode:horizontal-tb;transform:none}}
 @media (prefers-reduced-motion:reduce){.marq,.glow,.popin{animation:none}.chipx{transition:none}}
 </style>
-</helmet>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const st = (s) => {
+  const o = {};
+  s.split(';').forEach((d) => {
+    const i = d.indexOf(':');
+    if (i < 0) return;
+    let k = d.slice(0, i).trim();
+    const v = d.slice(i + 1).trim();
+    if (!k) return;
+    k = k.replace(/-([a-z])/g, (m, c) => c.toUpperCase());
+    o[k] = v;
+  });
+  return o;
+};
 
-<div id="top" style="background: {{t.bg}}; color: {{t.ink}}; font-family: 'DM Sans', system-ui, sans-serif; min-height: 100%; overflow-x: clip">
+const THEMES = {
+  kasavu: { name: 'Kasavu', bg: '#EEF2EC', navBg: '#EEF2ECE6', ink: '#10231C', mute: '#4C5F56', line: '#C6D2C8', surface: '#FFFFFF', board: '#E1E9DE', dot: '#AEBFB0', a1: '#D9961A', a2: '#0F7B5F', a3: '#E4572E', onA1: '#10231C', cards: ['#FBE9B7', '#CDEBDD', '#F9D3C6', '#DCE3F7'], cardInk: '#10231C' },
+  monsoon: { name: 'Monsoon', bg: '#08191A', navBg: '#08191AE6', ink: '#E8F4EF', mute: '#93ADA6', line: '#1F3B38', surface: '#102A2A', board: '#0B2224', dot: '#24504B', a1: '#F2C14E', a2: '#3DDC97', a3: '#FF7F5C', onA1: '#08191A', cards: ['#16403A', '#22364F', '#43391C', '#3B2A45'], cardInk: '#E8F4EF' },
+  dusk: { name: 'Dusk', bg: '#17102B', navBg: '#17102BE6', ink: '#F7ECFF', mute: '#AFA0CC', line: '#33285A', surface: '#231A44', board: '#1C1338', dot: '#3E306E', a1: '#FF7A59', a2: '#8E7CFF', a3: '#FFD166', onA1: '#1A0F12', cards: ['#3A2062', '#5A2A4A', '#1F3A5F', '#4A3A1F'], cardInk: '#F7ECFF' }
+};
 
-<header style="position: sticky; top: 0; z-index: 30; background: {{t.navBg}}; backdrop-filter: blur(12px); border-bottom: 1px solid {{t.line}}">
-<div style="max-width: 1360px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px">
-<a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.02em">
-<span style="width: 34px; height: 34px; border-radius: 50%; background: {{t.a1}}; color: {{t.onA1}}; display: grid; place-items: center; font-size: 18px">H</span>
+const CARDS = [
+  { id: 'yathra', kind: 'event', kindLabel: 'Event', title: 'Yathra ’25', glyph: 'Y’25', h: 230, ax: 28, ay: 30, c1: 'a1', c2: 'a2',
+    body: 'An inter-college idea-pitching competition organized by Hult Prize UCEK, open to UG, PG and PhD students across India.',
+    short: 'An inter-college idea-pitching competition, open to UG, PG and PhD students across India.', extra: '[ADD DATES, VENUE AND HIGHLIGHTS]' },
+  { id: 'why', kind: 'about', kindLabel: 'About', title: 'Why Hult Prize?', glyph: '?', h: 150, ax: 70, ay: 40, c1: 'a2', c2: 'a3',
+    body: 'A student-led organization at the University College of Engineering, Kariavattom, dedicated to fostering innovation and entrepreneurship among students.',
+    short: 'Student-led innovation and entrepreneurship at the University College of Engineering, Kariavattom.', extra: '[ADD A PARAGRAPH ON WHY STUDENTS SHOULD JOIN]' },
+  { id: 'prize', kind: 'about', kindLabel: 'About', title: 'The Nobel Prize for students', glyph: '$1M', h: 190, ax: 30, ay: 60, c1: 'a3', c2: 'a1',
+    body: 'Hult Prize chapters feed into a global student competition where the winning team receives a US$1M grant.',
+    short: 'Chapters feed into a global student competition where the winning team receives a US$1M grant.', extra: '[ADD THIS YEAR’S CHALLENGE AND TIMELINE]' },
+  { id: 'ph1', kind: 'event', kindLabel: 'Event', title: '[WORKSHOP NAME]', glyph: '+', h: 120, ax: 60, ay: 30, c1: 'a2', c2: 'a1', ph: true,
+    body: '[DATE · VENUE · ONE LINE ABOUT IT]', short: '[DATE · VENUE · ONE LINE ABOUT IT]', extra: '[ADD FULL DETAILS]' },
+  { id: 'mission', kind: 'about', kindLabel: 'About', title: 'Where vision meets venture', glyph: 'Vision', h: 170, ax: 80, ay: 70, c1: 'a1', c2: 'a3',
+    body: 'A launchpad for the next wave of global entrepreneurs, turning global challenges into purpose-driven, high-impact ventures.',
+    short: 'A launchpad for the next wave of global entrepreneurs, turning global challenges into purpose-driven ventures.', extra: '[ADD MISSION DETAILS]' },
+  { id: 'partners', kind: 'people', kindLabel: 'Partners', title: 'Our partners', glyph: '8', h: 210, ax: 40, ay: 40, c1: 'a3', c2: 'a2',
+    body: 'KSUM, mulearn, unstop, iedc, fulva, uxshots, samrambhak and varsya.',
+    short: 'KSUM, mulearn, unstop, iedc, fulva, uxshots, samrambhak and varsya back the chapter.', extra: '[ADD HOW EACH PARTNER SUPPORTS THE CHAPTER]' },
+  { id: 'ph2', kind: 'about', kindLabel: 'About', title: '[ALUMNI STORY]', glyph: '“', h: 160, ax: 25, ay: 75, c1: 'a1', c2: 'a2', ph: true,
+    body: '[A SHORT STORY FROM A PAST PARTICIPANT]', short: '[A SHORT STORY FROM A PAST PARTICIPANT]', extra: '[ADD FULL STORY]' },
+  { id: 'execom', kind: 'people', kindLabel: 'People', title: 'Executive Committee ’26', glyph: '’26', h: 140, ax: 65, ay: 55, c1: 'a2', c2: 'a3',
+    body: 'Led by Sruthi G S, University Representative. Scroll down to meet the team.',
+    short: 'Led by Sruthi G S, University Representative.', extra: '[ADD THE FULL COMMITTEE]' },
+  { id: 'ph3', kind: 'event', kindLabel: 'Event', title: '[ON-CAMPUS ROUND]', glyph: '+', h: 200, ax: 50, ay: 25, c1: 'a3', c2: 'a1', ph: true,
+    body: '[DATE · VENUE · ONE LINE ABOUT IT]', short: '[DATE · VENUE · ONE LINE ABOUT IT]', extra: '[ADD FULL DETAILS]' },
+  { id: 'ph4', kind: 'people', kindLabel: 'People', title: '[TEAM PHOTO]', glyph: '+', h: 250, ax: 35, ay: 65, c1: 'a1', c2: 'a3', ph: true,
+    body: '[CAPTION]', short: '[CAPTION]', extra: '[ADD DETAILS]' },
+  { id: 'reach', kind: 'about', kindLabel: 'About', title: 'Global reach', glyph: 'Global', h: 130, ax: 75, ay: 35, c1: 'a2', c2: 'a1',
+    body: 'Student teams from many countries work on the same challenge each year.',
+    short: 'Student teams from many countries work on the same challenge each year.', extra: '[ADD THIS YEAR’S NUMBERS]' },
+  { id: 'ph5', kind: 'event', kindLabel: 'Event', title: '[BOOTCAMP]', glyph: '+', h: 150, ax: 55, ay: 60, c1: 'a2', c2: 'a3', ph: true,
+    body: '[DATE · VENUE · ONE LINE ABOUT IT]', short: '[DATE · VENUE · ONE LINE ABOUT IT]', extra: '[ADD FULL DETAILS]' }
+];
+
+const POS = {
+  yathra: [-800, -400, -3], why: [-540, -430, 2], execom: [-90, -440, -2], ph1: [350, -420, 3],
+  partners: [580, -400, 2], ph3: [580, -150, -2], ph5: [580, 110, 3],
+  ph4: [350, 200, -2], mission: [-90, 210, 2], reach: [-540, 200, -3],
+  ph2: [-800, 110, 2], prize: [-800, -150, -2]
+};
+const PAIRS = [
+  ['why', 'yathra'], ['why', 'execom'], ['execom', 'ph1'], ['ph1', 'partners'], ['partners', 'ph3'], ['ph3', 'ph5'],
+  ['ph5', 'ph4'], ['ph4', 'mission'], ['mission', 'reach'], ['reach', 'ph2'], ['ph2', 'prize'], ['prize', 'yathra']
+];
+const SLOTS = [[-310, -420], [140, -420], [-300, 200], [140, 200], [-560, -40], [360, -40]];
+const SPARKS = [[-690, -185], [690, -185], [0, -222], [-440, 150], [450, 150]];
+const TOUR = [
+  { k: 'welcome' }, { k: 'card', id: 'why' }, { k: 'card', id: 'yathra' }, { k: 'card', id: 'prize' },
+  { k: 'card', id: 'mission' }, { k: 'card', id: 'partners' }, { k: 'card', id: 'execom' },
+  { k: 'lantern' }, { k: 'yours' }
+];
+const STAGES = [
+  { label: 'Campus', title: 'Pitch to your campus', body: 'Teams form around a problem and pitch to a local panel. The strongest ideas move forward.', extra: '[ADD UCEK CAMPUS ROUND DATE]', x: 60, y: 290 },
+  { label: 'Regionals', title: 'Take it to a regional stage', body: 'Winning campus teams meet other teams from across a region and sharpen the pitch.', extra: '[ADD REGIONAL DETAILS]', x: 340, y: 110 },
+  { label: 'Accelerator', title: 'Build with mentors', body: 'Selected teams work on turning the idea into a venture with coaching and feedback.', extra: '[ADD ACCELERATOR DETAILS]', x: 640, y: 250 },
+  { label: 'Summit', title: 'Face the final stage', body: 'The capstone event where the winning team receives the US$1M grant.', extra: '[ADD THIS YEAR’S SUMMIT DETAILS]', x: 940, y: 70 }
+];
+const RESULTS = {
+  builder: { title: 'Builder', body: 'You learn by making things. Give you a rough idea and an afternoon and you will come back with something people can touch.', pair: 'a Storyteller who can explain why it matters.' },
+  storyteller: { title: 'Storyteller', body: 'You make people feel the problem. Your pitch is the reason a room leans in.', pair: 'a Builder who can show it working.' },
+  strategist: { title: 'Strategist', body: 'You see how the pieces fit and where the money, people and time will run out. Teams trust your plan.', pair: 'a Storyteller who can make the plan memorable.' }
+};
+const MAGNETS = ['street vendors', 'school kids', 'small farmers', 'night-shift nurses', 'that waste food', 'without clean water', 'with no steady power', 'using only a phone', 'on a zero budget', 'built in a week', 'that works offline', 'for everyone'];
+const MG_START = { 0: [150, 262], 4: [330, 262], 7: [520, 262] };
+const PARTNERS = ['KSUM', 'mulearn', 'unstop', 'iedc', 'fulva', 'uxshots', 'samrambhak', 'varsya'];
+const TEAM = [
+  { name: 'Sruthi G S', role: 'University Representative', initials: 'SG' },
+  { name: '[NAME]', role: '[ROLE]', initials: '?', ph: true },
+  { name: '[NAME]', role: '[ROLE]', initials: '?', ph: true },
+  { name: '[NAME]', role: '[ROLE]', initials: '?', ph: true }
+];
+
+const JUDGES = [
+  { id: 'john', kind: 'judge', initials: 'JP', name: 'Dr. John Philip', role: 'Emeritus Professor, Department of Physics, CUSAT', h: 210, ax: 25, ay: 30, c1: 'a1', c2: 'a2', tint: 0,
+    bio: 'Emeritus Professor, Department of Physics, CUSAT. Former Associate Director, IGCAR (until May 2024). Ph.D. from IIT Madras (1992), with postdoctoral research in France and the UK. Fellow of the National Academy of Sciences, India, with 340+ research papers, 6 patents, an H-index of 74 and 24,500+ citations. He has supervised 24 Ph.D. scholars.',
+    stats: ['340+ papers', '6 patents', 'H-index 74', '24,500+ citations', '24 Ph.D. scholars'],
+    phone: '94431 51536', email: 'jphilip.smarts@gmail.com' },
+  { id: 'roy', kind: 'judge', initials: 'RJ', name: 'Mr. Roy Jacob', role: 'Retired Software Delivery Manager, IBS Software Services', h: 160, ax: 70, ay: 40, c1: 'a2', c2: 'a3', tint: 1,
+    bio: 'B.Tech in Mechanical Engineering, IIT Madras (1979–1984). Retired Software Delivery Manager after 18 years at IBS Software Services, with earlier roles at Tata Power and Bajaj Auto and five years running his own software company. President of the IIT Madras Kerala Alumni Chapter (2018–2023).',
+    stats: ['IIT Madras, 1984', '18 years at IBS', 'Ex-Tata Power', 'Ex-Bajaj Auto', 'Alumni Chapter President'],
+    phone: '9847856015', email: 'royjacob_c@hotmail.com' },
+  { id: 'philip', kind: 'judge', initials: 'PA', name: 'Mr. Philip Abraham', role: 'Founder, Reubro Intl, Cochin', h: 190, ax: 35, ay: 65, c1: 'a3', c2: 'a1', tint: 2,
+    bio: 'Founder of Reubro Intl, Cochin, a 100% export-oriented software development unit started in 1996. B.Tech in Chemical Engineering, IIT Madras (1974), and PG Diploma in International Trade and Marketing, IIFT New Delhi (1975–76). He spent 1976–1996 in international marketing and trade.',
+    stats: ['Reubro Intl, 1996', 'IIT Madras, 1974', 'IIFT New Delhi', 'Trade 1976–1996'],
+    phone: '', email: 'philip.abraham@palspgm.com' },
+  { id: 'amith', kind: 'judge', initials: 'AR', name: 'Mr. Amith Raman', role: 'Co-founder and CEO, Inker Robotics, Thrissur', h: 230, ax: 60, ay: 30, c1: 'a1', c2: 'a3', tint: 3,
+    bio: 'Co-founder and CEO of Inker Robotics, Thrissur, a robotics and emerging-technology education startup founded in 2018. He has earlier IT and business intelligence experience at GlaxoSmithKline and MSD.',
+    stats: ['Inker Robotics, 2018', 'Ex-GlaxoSmithKline', 'Ex-MSD'],
+    phone: '99952 30666', email: 'amithraman@gmail.com' },
+  { id: 'mathews', kind: 'judge', initials: 'MM', name: 'Mr. Mathews Martin', role: 'Co-founder, Plenti', h: 150, ax: 30, ay: 70, c1: 'a2', c2: 'a1', tint: 0,
+    bio: 'Co-founder of Plenti, an app selling surplus food at discounted prices. He studied at IIM Nagpur.',
+    stats: ['Plenti', 'Surplus-food app', 'IIM Nagpur'],
+    phone: '94973 44407', email: 'mathews@plenti.co.in' },
+  { id: 'alex', kind: 'guest', initials: 'AG', name: 'Mr. Alex George', role: 'PALS Champion, Thrissur', h: 130, ax: 75, ay: 55, c1: 'a3', c2: 'a2', tint: 1,
+    bio: 'PALS Champion, Thrissur.',
+    stats: ['PALS Champion', 'Thrissur'],
+    phone: '9387102540', email: 'alexpg1955@gmail.com' },
+  { id: 'bala', kind: 'guest', initials: 'KB', name: 'Mr. K. Balachandran', role: 'PALS Champion, Ernakulam', h: 140, ax: 40, ay: 40, c1: 'a1', c2: 'a2', tint: 2,
+    bio: 'PALS Champion, Ernakulam.',
+    stats: ['PALS Champion', 'Ernakulam'],
+    phone: '8921370681', email: 'k.balachandran@palspgm.com' }
+];
+
+function initPos() {
+  const o = {};
+  Object.keys(POS).forEach((k) => { o[k] = [POS[k][0], POS[k][1]]; });
+  return o;
+}
+function initMagnets() {
+  const o = {};
+  MAGNETS.forEach((w, i) => {
+    o[i] = MG_START[i] ? MG_START[i] : [18 + (i % 4) * 210, 16 + Math.floor(i / 4) * 66];
+  });
+  return o;
+}
+
+class App extends React.Component {
+  state = {
+    mode: 'kasavu', vw: 1264, bh: 720,
+    pos: initPos(),
+    dreams: [
+      { id: 'd1', text: 'Cold storage for street vendors', x: -560, y: -40, c: 0, rot: -3, link: 'prize', ex: true },
+      { id: 'd2', text: 'A pitch coach in your pocket', x: 360, y: -40, c: 2, rot: 2, link: 'ph3', ex: true }
+    ],
+    nid: 3, draft: '', wid: null, dragId: null, topId: null,
+    threads: true, lantern: false, lx: 600, ly: 360, found: {}, toast: '',
+    cd: 10, tour: false, tplay: true, tstop: 0,
+    pinned: {}, di: 0, ddx: 0, ddrag: false, dfly: null,
+    stage: 0, running: false,
+    sl: { a: 62, b: 38, c: 50 },
+    mg: initMagnets(), mtop: null,
+    pa: 0, fl: {}, name: '', tear: false, tilt: [0, 0],
+    jf: 'all', jsel: null, jrev: {}, jcopied: '', jorder: JUDGES.map((j) => j.id)
+  };
+
+  componentDidMount() {
+    this.measure();
+    this._rs = () => this.measure();
+    window.addEventListener('resize', this._rs);
+    this._cdv = setInterval(() => {
+      const cd = this.state.cd;
+      if (cd === null) { clearInterval(this._cdv); return; }
+      if (cd <= 1) { this.startTour(); return; }
+      this.setState({ cd: cd - 1 });
+    }, 1000);
+  }
+
+  componentWillUnmount() {
+    if (this._rs) window.removeEventListener('resize', this._rs);
+    ['_cdv', '_tv', '_sw', '_jr', '_iv'].forEach((k) => { if (this[k]) clearInterval(this[k]); });
+    ['_tt', '_dt', '_jt'].forEach((k) => { if (this[k]) clearTimeout(this[k]); });
+  }
+
+  copyText(key, text) {
+    const done = (k) => {
+      this.setState({ jcopied: k });
+      if (this._jt) clearTimeout(this._jt);
+      this._jt = setTimeout(() => this.setState({ jcopied: '' }), 1800);
+    };
+    try {
+      navigator.clipboard.writeText(text).then(() => done(key), () => done(key + ':fail'));
+    } catch (e) {
+      done(key + ':fail');
+    }
+  }
+
+  shuffleJudges() {
+    this.setState((p) => {
+      const a = p.jorder.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const k = Math.floor(Math.random() * (i + 1));
+        const x = a[i]; a[i] = a[k]; a[k] = x;
+      }
+      return { jorder: a };
+    });
+  }
+
+  measure() {
+    const iw = window.innerWidth || 1360;
+    const vw = Math.max(280, Math.min(1360, iw) - 48);
+    const bh = vw < 640 ? 560 : 720;
+    if (vw !== this.state.vw || bh !== this.state.bh) this.setState({ vw: vw, bh: bh });
+  }
+
+  scale() {
+    const s = this.state;
+    return Math.min(1, (s.vw - 24) / 1640, (s.bh - 24) / 860);
+  }
+
+  say(msg) {
+    this.setState({ toast: msg });
+    if (this._tt) clearTimeout(this._tt);
+    this._tt = setTimeout(() => this.setState({ toast: '' }), 4500);
+  }
+
+  stopSweep() {
+    if (this._sw) { clearInterval(this._sw); this._sw = null; }
+  }
+
+  startSweep() {
+    this.stopSweep();
+    this._ph = 0;
+    this._sw = setInterval(() => {
+      this._ph += 0.045;
+      const s = this.state;
+      this.setState({ lx: s.vw / 2 + Math.cos(this._ph) * s.vw * 0.36, ly: s.bh / 2 + Math.sin(this._ph * 1.6) * s.bh * 0.3 });
+    }, 40);
+  }
+
+  tourGo(i) {
+    if (i >= TOUR.length) { this.stopTour(); return; }
+    const k = Math.max(0, i);
+    const was = TOUR[this.state.tstop];
+    this.setState({ tstop: k, wid: null });
+    const st = TOUR[k];
+    if (st.k === 'lantern') {
+      this._tourLantern = true;
+      this.setState({ lantern: true });
+      this.startSweep();
+    } else if (was && was.k === 'lantern') {
+      this.stopSweep();
+      this.setState({ lantern: false });
+      this._tourLantern = false;
+    }
+  }
+
+  startTour() {
+    if (this._cdv) { clearInterval(this._cdv); this._cdv = null; }
+    if (this._tv) clearInterval(this._tv);
+    this.setState({ cd: null, tour: true, tplay: true, tstop: 0, wid: null });
+    this._tv = setInterval(() => {
+      if (this.state.tplay) this.tourGo(this.state.tstop + 1);
+    }, 5500);
+  }
+
+  stopTour() {
+    if (this._tv) { clearInterval(this._tv); this._tv = null; }
+    this.stopSweep();
+    this.setState(this._tourLantern ? { tour: false, lantern: false, tstop: 0 } : { tour: false, tstop: 0 });
+    this._tourLantern = false;
+  }
+
+  anchorOf(id) {
+    const s = this.state;
+    if (s.pos[id]) return [s.pos[id][0] + 110, s.pos[id][1]];
+    const d = s.dreams.find((x) => x.id === id);
+    return d ? [d.x + 100, d.y] : null;
+  }
+
+  sag(a, b) {
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + Math.min(70, Math.hypot(a[0] - b[0], a[1] - b[1]) * 0.14);
+    return 'M' + (a[0] + 3000).toFixed(0) + ' ' + (a[1] + 2000).toFixed(0) + ' Q ' + (mx + 3000).toFixed(0) + ' ' + (my + 2000).toFixed(0) + ' ' + (b[0] + 3000).toFixed(0) + ' ' + (b[1] + 2000).toFixed(0);
+  }
+
+  addDream(text, x, y) {
+    const clean = (text || '').trim().slice(0, 80);
+    if (!clean) return;
+    const s = this.state;
+    const cx = x + 100, cy = y + 55;
+    let best = null, bd = 1e9;
+    CARDS.forEach((c) => {
+      const p = s.pos[c.id];
+      const dd = Math.hypot(p[0] + 110 - cx, p[1] + 80 - cy);
+      if (dd < bd) { bd = dd; best = { id: c.id, title: c.title }; }
+    });
+    s.dreams.forEach((d) => {
+      const dd = Math.hypot(d.x + 100 - cx, d.y + 55 - cy);
+      if (dd < bd) { bd = dd; best = { id: d.id, title: 'another dream' }; }
+    });
+    const id = 'd' + s.nid;
+    this.setState((p) => ({
+      dreams: p.dreams.concat([{ id: id, text: clean, x: x, y: y, c: p.nid % 4, rot: [-3, 2, -1.5, 3, -2, 1][p.nid % 6], link: best.id, ex: false }]).slice(-12),
+      nid: p.nid + 1, draft: '', topId: id
+    }));
+    this.say('Pinned and tied to ' + best.title + '.');
+  }
+
+  addDreamHere(text) {
+    const n = this.state.nid - 3;
+    const sl = SLOTS[n % SLOTS.length];
+    const lap = Math.floor(n / SLOTS.length);
+    this.addDream(text, sl[0] + lap * 16, sl[1] + lap * 12);
+  }
+
+  cardDown(kind, id) {
+    return (e) => {
+      e.stopPropagation();
+      const o = kind === 'card' ? this.state.pos[id] : (() => { const d = this.state.dreams.find((x) => x.id === id); return [d.x, d.y]; })();
+      this._drag = { kind: kind, id: id, sx: e.clientX, sy: e.clientY, ox: o[0], oy: o[1], moved: false };
+      this.setState({ dragId: id, topId: id });
+    };
+  }
+
+  boardDown() {
+    if (this.state.tour && this.state.tplay) this.setState({ tplay: false });
+  }
+
+  boardMove(e) {
+    if (!e || !e.currentTarget) return;
+    const z = this.scale();
+    if (this._drag) {
+      if (e.buttons === 0) { this.boardUp(); return; }
+      const d = this._drag;
+      const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+      if (Math.hypot(dx, dy) > 4) d.moved = true;
+      const nx = d.ox + dx / z, ny = d.oy + dy / z;
+      if (d.kind === 'card') {
+        this.setState((p) => ({ pos: Object.assign({}, p.pos, { [d.id]: [nx, ny] }) }));
+      } else {
+        this.setState((p) => ({ dreams: p.dreams.map((q) => q.id === d.id ? Object.assign({}, q, { x: nx, y: ny }) : q) }));
+      }
+      return;
+    }
+    if (this.state.lantern && !this._sw) {
+      const now = Date.now();
+      if (this._lt && now - this._lt < 30) return;
+      this._lt = now;
+      const r = e.currentTarget.getBoundingClientRect();
+      this.setState({ lx: e.clientX - r.left, ly: e.clientY - r.top });
+    }
+  }
+
+  boardUp() {
+    if (!this._drag) return;
+    const d = this._drag;
+    this._drag = null;
+    this.setState(d.kind === 'card' && !d.moved ? { dragId: null, wid: d.id } : { dragId: null });
+  }
+
+  boardDouble(e) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const z = this.scale();
+    const wx = (e.clientX - r.left - r.width / 2) / z;
+    const wy = (e.clientY - r.top - r.height / 2) / z - 20;
+    if (!this.state.draft.trim()) {
+      this.say('Type a dream in the box under the board first, then double-click where it should land.');
+      return;
+    }
+    this.addDream(this.state.draft, wx - 100, wy - 55);
+  }
+
+  collect(i) {
+    const n = Object.keys(this.state.found).length + 1;
+    this.setState((p) => ({ found: Object.assign({}, p.found, { [i]: true }) }));
+    this.say(n >= SPARKS.length ? 'That was the last spark.' : 'Spark ' + n + ' of ' + SPARKS.length + ' found.');
+  }
+
+  deckDown(e) {
+    if (this.state.dfly) return;
+    this._dk = { sx: e.clientX };
+    this.setState({ ddrag: true });
+  }
+
+  deckMove(e) {
+    if (!this._dk) return;
+    if (e.buttons === 0) { this.deckUp(); return; }
+    this.setState({ ddx: Math.max(-420, Math.min(420, e.clientX - this._dk.sx)) });
+  }
+
+  deckUp() {
+    if (!this._dk) return;
+    this._dk = null;
+    const dx = this.state.ddx;
+    if (dx > 110) this.decide('right');
+    else if (dx < -110) this.decide('left');
+    else this.setState({ ddx: 0, ddrag: false });
+  }
+
+  decide(dir) {
+    if (this.state.dfly) return;
+    const id = CARDS[this.state.di % CARDS.length].id;
+    this.setState((p) => ({
+      dfly: dir, ddrag: false, ddx: dir === 'right' ? 520 : -520,
+      pinned: dir === 'right' ? Object.assign({}, p.pinned, { [id]: true }) : p.pinned
+    }));
+    if (this._dt) clearTimeout(this._dt);
+    this._dt = setTimeout(() => this.setState((p) => ({ di: p.di + 1, ddx: 0, dfly: null })), 280);
+  }
+
+  runRoad() {
+    if (this._jr) return;
+    this.setState({ stage: 0, running: true });
+    this._jr = setInterval(() => {
+      const n = this.state.stage + 1;
+      if (n > 3) { clearInterval(this._jr); this._jr = null; this.setState({ running: false }); return; }
+      this.setState({ stage: n });
+    }, 1500);
+  }
+
+  mgDown(i) {
+    return (e) => {
+      const p = this.state.mg[i];
+      this._mg = { i: i, sx: e.clientX, sy: e.clientY, ox: p[0], oy: p[1] };
+      this.setState({ mtop: i });
+    };
+  }
+
+  mgMove(e) {
+    if (!this._mg) return;
+    if (e.buttons === 0) { this._mg = null; return; }
+    const d = this._mg;
+    const nx = Math.max(0, Math.min(740, d.ox + e.clientX - d.sx));
+    const ny = Math.max(0, Math.min(296, d.oy + e.clientY - d.sy));
+    this.setState((p) => ({ mg: Object.assign({}, p.mg, { [d.i]: [nx, ny] }) }));
+  }
+
+  mgScatter(onlyStrip) {
+    this.setState((p) => {
+      const mg = Object.assign({}, p.mg);
+      MAGNETS.forEach((w, i) => {
+        if (!onlyStrip || mg[i][1] >= 250) mg[i] = [16 + Math.random() * 660, 14 + Math.random() * 190];
+      });
+      return { mg: mg };
+    });
+  }
+
+  sentence() {
+    const s = this.state;
+    const items = MAGNETS.map((w, i) => ({ w: w, p: s.mg[i] })).filter((m) => m.p[1] >= 250).sort((a, b) => a.p[0] - b.p[0]);
+    return items.length ? 'A venture for ' + items.map((m) => m.w).join(' ') + '.' : '';
+  }
+
+  renderVals() {
+    const s = this.state;
+    const base = THEMES[s.mode];
+    const t = Object.assign({}, base, { c0: base.cards[0], c1: base.cards[1], c2: base.cards[2], c3: base.cards[3] });
+    const z = this.scale();
+    const toggle = (id) => this.setState((prev) => ({ pinned: Object.assign({}, prev.pinned, { [id]: !prev.pinned[id] }) }));
+    const art = (c, i) => 'radial-gradient(circle at ' + c.ax + '% ' + c.ay + '%, ' + t[c.c1] + '66 0, transparent 58%), radial-gradient(circle at ' + (100 - c.ax) + '% ' + (100 - c.ay) + '%, ' + t[c.c2] + '55 0, transparent 52%), ' + t.cards[i % 4];
+
+    const modes = Object.keys(THEMES).map((k) => {
+      const on = k === s.mode;
+      return { label: THEMES[k].name, on: on, dot: THEMES[k].a1, bg: on ? t.ink : 'transparent', fg: on ? t.bg : t.ink, pick: () => this.setState({ mode: k }) };
+    });
+
+    const stop = TOUR[s.tstop];
+    const activeId = s.tour && stop.k === 'card' ? stop.id : null;
+
+    const threads = [];
+    PAIRS.forEach((p) => {
+      const a = this.anchorOf(p[0]), b = this.anchorOf(p[1]);
+      if (a && b) threads.push({ d: this.sag(a, b) });
+    });
+    s.dreams.forEach((d) => {
+      const a = this.anchorOf(d.id), b = this.anchorOf(d.link);
+      if (a && b) threads.push({ d: this.sag(a, b) });
+    });
+
+    const worldCards = CARDS.map((c, i) => {
+      const p = s.pos[c.id];
+      const drag = s.dragId === c.id;
+      const active = activeId === c.id;
+      const pinned = !!s.pinned[c.id];
+      const ring = active ? '0 0 0 6px ' + t.a1 + ', ' : (pinned ? '0 0 0 4px ' + t.a2 + ', ' : '');
+      return {
+        x: Math.round(p[0]), y: Math.round(p[1]), rot: POS[c.id][2],
+        sc: drag ? 1.06 : (active ? 1.05 : 1), op: activeId && !active ? 0.28 : 1,
+        tr: drag ? 'opacity .4s ease' : 'transform .3s ease, opacity .4s ease', z: drag || active || s.topId === c.id ? 20 : 3,
+        down: this.cardDown('card', c.id), art: art(c, i), h: 60 + Math.round(c.h * 0.3),
+        kind: c.kindLabel, title: c.title, glyph: c.glyph, gsize: c.glyph.length > 3 ? 30 : 46,
+        bstyle: c.ph ? 'dashed' : 'solid',
+        shadow: ring + '0 14px 34px rgba(0,0,0,' + (drag ? 0.4 : 0.25) + ')',
+        open: () => this.setState({ wid: c.id })
+      };
+    });
+
+    const worldDreams = s.dreams.map((d) => {
+      const drag = s.dragId === d.id;
+      return {
+        x: Math.round(d.x), y: Math.round(d.y), rot: d.rot, sc: drag ? 1.06 : 1, op: activeId ? 0.28 : 1,
+        tr: drag ? 'opacity .4s ease' : 'transform .3s ease, opacity .4s ease', z: drag || s.topId === d.id ? 20 : 4,
+        down: this.cardDown('dream', d.id), bg: t.cards[d.c % 4], text: d.text, tag: d.ex ? 'Example' : 'Yours',
+        remove: () => this.setState((p) => ({ dreams: p.dreams.filter((x) => x.id !== d.id) }))
+      };
+    });
+
+    const sparks = [];
+    SPARKS.forEach((sp, i) => { if (!s.found[i]) sparks.push({ x: sp[0], y: sp[1], take: () => this.collect(i) }); });
+    const found = Object.keys(s.found).length;
+
+    const dc = CARDS.find((c) => c.id === s.wid);
+    const w = {
+      bh: s.bh,
+      layer: 'translate(0px, ' + (20 * z).toFixed(1) + 'px) scale(' + z.toFixed(3) + ')',
+      threads: threads, threadOp: s.threads ? 0.9 : 0,
+      cards: worldCards, dreams: worldDreams, sparks: sparks, sparkOp: s.lantern ? 1 : 0.22,
+      night: s.lantern ? 'radial-gradient(circle 190px at ' + Math.round(s.lx) + 'px ' + Math.round(s.ly) + 'px, rgba(4,8,14,0) 0%, rgba(4,8,14,0.5) 55%, rgba(4,8,14,0.95) 100%)' : 'transparent',
+      found: found, allFound: found === SPARKS.length, dreamCount: s.dreams.length,
+      toast: s.toast, hasToast: !!s.toast,
+      threadsOn: s.threads, thBg: s.threads ? t.ink : t.surface, thFg: s.threads ? t.bg : t.ink,
+      lanternOn: s.lantern, lnBg: s.lantern ? t.ink : t.surface, lnFg: s.lantern ? t.bg : t.ink,
+      hasDrawer: !!dc,
+      drawer: dc ? { art: art(dc, CARDS.indexOf(dc)), glyph: dc.glyph, kind: dc.kindLabel, title: dc.title, body: dc.body, extra: dc.extra, pinLabel: s.pinned[dc.id] ? 'Pinned' : 'Pin this', pin: () => toggle(dc.id) }
+        : { art: t.bg, glyph: '', kind: '', title: '', body: '', extra: '', pinLabel: '', pin: () => {} }
+    };
+
+    const tcard = stop.k === 'card' ? CARDS.find((c) => c.id === stop.id) : null;
+    let bar;
+    if (s.tour) {
+      let title = 'Welcome to the board', body = 'Hult Prize UCEK is a student-led organization dedicated to fostering innovation and entrepreneurship among students. Watch the highlights.';
+      if (tcard) { title = tcard.title; body = tcard.short; }
+      if (stop.k === 'lantern') { title = 'Light the Lantern'; body = 'The board goes dark and a light sweeps across it. Five sparks are hidden here, and the light shows where.'; }
+      if (stop.k === 'yours') { title = 'Your turn'; body = 'Type a dream in the box below. It lands on the board and gets tied to its nearest neighbour.'; }
+      bar = { kicker: 'Guided tour · stop ' + (s.tstop + 1) + ' of ' + TOUR.length, title: title, body: body, showTour: true, showCd: false, showIdle: false };
+    } else if (s.cd !== null) {
+      bar = { kicker: 'A guided tour starts on its own in ' + s.cd + 's', title: 'Sit back. We will show you around.', body: 'The board highlights each card in turn and lights up the hidden sparks. You can skip any time.', showTour: false, showCd: true, showIdle: false };
+    } else {
+      bar = { kicker: 'Your turn', title: 'Explore the board', body: 'Drag the cards, pin a dream, or switch on the Lantern and hunt for the five sparks.', showTour: false, showCd: false, showIdle: true };
+    }
+    bar.playLabel = s.tplay ? 'Pause' : 'Play';
+    bar.dots = TOUR.map((x, i) => ({ bg: s.tour && i <= s.tstop ? t.a1 : t.bg + '55' }));
+
+    const N = CARDS.length;
+    const deck = [2, 1, 0].map((k) => {
+      const c = CARDS[(s.di + k) % N];
+      const i = CARDS.indexOf(c);
+      const top = k === 0;
+      let tf = 'translateY(' + (k * 16) + 'px) scale(' + (1 - k * 0.05) + ')';
+      let tr = 'transform .3s ease, opacity .3s ease';
+      let op = 1;
+      if (top) {
+        tf = 'translateX(' + s.ddx + 'px) rotate(' + (s.ddx * 0.05).toFixed(1) + 'deg)';
+        tr = s.ddrag ? 'none' : 'transform .28s ease, opacity .28s ease';
+        op = s.dfly ? 0 : 1;
+      }
+      return {
+        z: 10 - k, tf: tf, tr: tr, op: op, pe: top ? 'auto' : 'none', cursor: top ? 'grab' : 'default',
+        down: top ? (e) => this.deckDown(e) : () => {},
+        art: art(c, i), kind: c.kindLabel, title: c.title, body: c.body, glyph: c.glyph, gsize: c.glyph.length > 3 ? 44 : 72,
+        bstyle: c.ph ? 'dashed' : 'solid',
+        stampPin: top ? Math.max(0, Math.min(1, s.ddx / 110)) : 0, stampSkip: top ? Math.max(0, Math.min(1, -s.ddx / 110)) : 0
+      };
+    });
+
+    const pinnedList = Object.keys(s.pinned).filter((k) => s.pinned[k]).map((id, n) => {
+      const c = CARDS.find((x) => x.id === id);
+      return { title: c.title, bg: t.cards[CARDS.indexOf(c) % 4], rot: [-3, 2, -1.5, 3, -2, 1][n % 6], unpin: () => toggle(id) };
+    });
+
+    const st = STAGES[s.stage];
+    const road = {
+      nodes: STAGES.map((x, i) => ({ x: x.x / 10, y: x.y / 3.6, num: i + 1, label: x.label, on: i === s.stage, bg: i <= s.stage ? t.a1 : t.bg, fg: i <= s.stage ? t.onA1 : t.ink, pick: () => this.setState({ stage: i }) })),
+      rx: st.x / 10, ry: st.y / 3.6, dash: Math.round((s.stage / 3) * 100),
+      num: s.stage + 1, title: st.title, body: st.body, extra: st.extra,
+      art: 'radial-gradient(circle at 88% 20%, ' + t.a1 + '66 0, transparent 55%), ' + t.cards[s.stage % 4],
+      run: () => this.runRoad(), runLabel: s.running ? 'Running…' : 'Run the road'
+    };
+
+    const A = s.sl.a, B = s.sl.b, C = s.sl.c;
+    const sc = { builder: A, storyteller: B, strategist: (200 - A - B) / 2 };
+    const best = Object.keys(sc).sort((x, y) => sc[y] - sc[x])[0];
+    const res = RESULTS[best];
+    const persona = {
+      title: res.title, body: res.body, pair: res.pair,
+      prefix: C > 66 ? 'Squad-first' : (C < 34 ? 'Solo' : 'Team-ready'),
+      art: 'radial-gradient(circle at ' + A + '% ' + (100 - B) + '%, ' + t.a1 + '99 0, transparent 55%), radial-gradient(circle at ' + (100 - A) + '% ' + B + '%, ' + t.a2 + '88 0, transparent 50%), ' + t.cards[best === 'builder' ? 0 : (best === 'storyteller' ? 1 : 2)],
+      bars: [{ label: 'Build', v: A }, { label: 'Story', v: B }, { label: 'Squad', v: C }],
+      pinIt: () => this.addDreamHere('I am a ' + (C > 66 ? 'squad-first ' : (C < 34 ? 'solo ' : '')) + res.title + '. Looking for ' + res.pair.replace(/\.$/, ''))
+    };
+    const setSl = (k) => (e) => { const v = Number(e.target.value); this.setState((p) => ({ sl: Object.assign({}, p.sl, { [k]: v }) })); };
+
+    const magnets = MAGNETS.map((word, i) => ({
+      word: word, x: Math.round(s.mg[i][0]), y: Math.round(s.mg[i][1]), z: s.mtop === i ? 9 : 2,
+      bg: t.cards[i % 4], rot: [-2, 1.5, -1, 2.5][i % 4], down: this.mgDown(i)
+    }));
+    const sentence = this.sentence();
+
+    const backers = PARTNERS.map((name, i) => {
+      const on = i === s.pa;
+      return { name: name, on: on, fx: on ? 6 : 1, mh: on ? 200 : 64, fs: on ? 44 : 22, dd: on ? 'flex' : 'none', bg: t.cards[i % 4], pick: () => this.setState({ pa: i }) };
+    });
+
+    const team = TEAM.map((m, i) => ({
+      name: m.name, role: m.role, initials: m.initials, bg: t.cards[i % 4], bstyle: m.ph ? 'dashed' : 'solid',
+      deg: s.fl[i] ? 180 : 0, tilt: [-1.5, 1, -0.8, 1.6][i % 4],
+      flip: () => this.setState((p) => ({ fl: Object.assign({}, p.fl, { [i]: !p.fl[i] }) }))
+    }));
+
+    const jart = (j) => art({ ax: j.ax, ay: j.ay, c1: j.c1, c2: j.c2 }, j.tint);
+    const chips = (j, off) => j.stats.map((x, i) => ({ label: x, bg: t.cards[(i + off) % 4], rot: [-2, 1.5, -1, 2][i % 4] }));
+    const jcount = { all: JUDGES.length, judge: JUDGES.filter((j) => j.kind === 'judge').length, guest: JUDGES.filter((j) => j.kind === 'guest').length };
+    const jfilters = [['all', 'All'], ['judge', 'Judges'], ['guest', 'Guests']].map((f) => ({
+      label: f[1] + ' · ' + jcount[f[0]], on: s.jf === f[0],
+      bg: s.jf === f[0] ? t.ink : 'transparent', fg: s.jf === f[0] ? t.bg : t.ink,
+      pick: () => this.setState({ jf: f[0] })
+    }));
+    const jcards = s.jorder.map((id) => JUDGES.find((j) => j.id === id)).filter((j) => s.jf === 'all' || j.kind === s.jf).map((j) => ({
+      name: j.name, role: j.role, initials: j.initials, kind: j.kind === 'judge' ? 'Judge' : 'Guest',
+      h: j.h, art: jart(j), stats: chips(j, j.tint + 1),
+      bw: s.jsel === j.id ? '3px' : '1px', bc: s.jsel === j.id ? t.a1 : t.line,
+      open: () => this.setState({ jsel: j.id })
+    }));
+    const sj = s.jsel ? JUDGES.find((j) => j.id === s.jsel) : null;
+    const toggleRev = (k) => this.setState((p) => ({ jrev: Object.assign({}, p.jrev, { [sj.id + ':' + k]: !p.jrev[sj.id + ':' + k] }) }));
+    const copyLabel = (k) => (s.jcopied === sj.id + ':' + k ? 'Copied' : (s.jcopied === sj.id + ':' + k + ':fail' ? 'Select and copy' : 'Copy'));
+    const jsel = sj ? {
+      name: sj.name, role: sj.role, initials: sj.initials, kind: sj.kind === 'judge' ? 'Judge' : 'Guest', bio: sj.bio,
+      art: jart(sj), stats: chips(sj, sj.tint + 1),
+      hasPhone: !!sj.phone, phone: sj.phone, phoneShown: !!s.jrev[sj.id + ':p'],
+      phoneBtn: s.jrev[sj.id + ':p'] ? 'Hide phone' : 'Show phone', togglePhone: () => toggleRev('p'),
+      copyPhone: () => this.copyText(sj.id + ':p', sj.phone), phoneCopy: copyLabel('p'),
+      hasEmail: !!sj.email, email: sj.email, emailShown: !!s.jrev[sj.id + ':e'],
+      emailBtn: s.jrev[sj.id + ':e'] ? 'Hide email' : 'Show email', toggleEmail: () => toggleRev('e'),
+      copyEmail: () => this.copyText(sj.id + ':e', sj.email), emailCopy: copyLabel('e')
+    } : {
+      name: '', role: '', initials: '', kind: '', bio: '', art: t.bg, stats: [],
+      hasPhone: false, phone: '', phoneShown: false, phoneBtn: '', togglePhone: () => {}, copyPhone: () => {}, phoneCopy: '',
+      hasEmail: false, email: '', emailShown: false, emailBtn: '', toggleEmail: () => {}, copyEmail: () => {}, emailCopy: ''
+    };
+    const jud = {
+      filters: jfilters, cards: jcards, hasSel: !!sj, sel: jsel,
+      shuffle: () => this.shuffleJudges(), closeSel: () => this.setState({ jsel: null })
+    };
+
+    const words = ['Dreams', 'Visions', 'Possibility'];
+    const marquee = [];
+    for (let n = 0; n < 12; n++) marquee.push({ word: words[n % 3] + ' ·', fill: n % 2 === 0 ? t.ink : 'transparent' });
+
+    return {
+      t: t, modes: modes, w: w, bar: bar, marquee: marquee,
+      boardDown: () => this.boardDown(), boardMove: (e) => this.boardMove(e), boardUp: () => this.boardUp(),
+      boardDouble: (e) => this.boardDouble(e),
+      stop: (e) => e.stopPropagation(),
+      closeDrawer: () => this.setState({ wid: null }),
+      toggleThreads: () => this.setState((p) => ({ threads: !p.threads })),
+      toggleLantern: () => { this._tourLantern = false; this.setState((p) => ({ lantern: !p.lantern })); },
+      startTour: () => this.startTour(),
+      stopTour: () => this.stopTour(),
+      skipCd: () => { if (this._cdv) { clearInterval(this._cdv); this._cdv = null; } this.setState({ cd: null }); },
+      tourNext: () => this.tourGo(this.state.tstop + 1),
+      tourPrev: () => this.tourGo(this.state.tstop - 1),
+      tourPlay: () => this.setState((p) => ({ tplay: !p.tplay })),
+      draft: s.draft, draftLeft: 80 - s.draft.length,
+      setDraft: (e) => this.setState({ draft: e.target.value }),
+      dropDream: () => this.addDreamHere(this.state.draft),
+      deck: deck, deckMove: (e) => this.deckMove(e), deckUp: () => this.deckUp(),
+      deckPass: () => this.decide('left'), deckPin: () => this.decide('right'),
+      deckCount: 'Card ' + ((s.di % N) + 1) + ' of ' + N,
+      pinnedList: pinnedList, pinnedCount: pinnedList.length, noPinned: pinnedList.length === 0,
+      road: road,
+      sl: { a: A, b: B, c: C, setA: setSl('a'), setB: setSl('b'), setC: setSl('c') },
+      persona: persona,
+      magnets: magnets, mgMove: (e) => this.mgMove(e), mgUp: () => { this._mg = null; },
+      magSentence: sentence || 'Drag words into the strip below to build a pitch.',
+      mgShuffle: () => this.mgScatter(false), mgClear: () => this.mgScatter(true),
+      mgPin: () => { const x = this.sentence(); if (x) this.addDreamHere(x.replace(/\.$/, '')); else this.say('Put a few words in the strip first.'); },
+      backers: backers, jud: jud, team: team,
+      name: s.name, setName: (e) => this.setState({ name: e.target.value }),
+      ticketName: s.name.trim() || 'Your name',
+      tilt: { rx: s.tilt[0].toFixed(1), ry: s.tilt[1].toFixed(1) },
+      tiltMove: (e) => {
+        const now = Date.now();
+        if (this._tl && now - this._tl < 30) return;
+        this._tl = now;
+        const r = e.currentTarget.getBoundingClientRect();
+        this.setState({ tilt: [((e.clientY - r.top) / r.height - 0.5) * -14, ((e.clientX - r.left) / r.width - 0.5) * 18] });
+      },
+      tiltEnd: () => this.setState({ tilt: [0, 0] }),
+      toggleTear: () => this.setState((p) => ({ tear: !p.tear })),
+      tearLabel: s.tear ? 'Put the stub back' : 'Tear off the stub',
+      stubTf: s.tear ? 'translate(34px, 26px) rotate(9deg)' : 'none',
+      stubOp: s.tear ? 0.55 : 1
+    };
+  }
+
+  render() {
+    const { t, modes, w, bar, marquee, boardDown, boardMove, boardUp, boardDouble, stop, closeDrawer, toggleThreads, toggleLantern, startTour, stopTour, skipCd, tourNext, tourPrev, tourPlay, draft, draftLeft, setDraft, dropDream, deck, deckMove, deckUp, deckPass, deckPin, deckCount, pinnedList, pinnedCount, noPinned, road, sl, persona, magnets, mgMove, mgUp, magSentence, mgShuffle, mgClear, mgPin, backers, jud, team, name, setName, ticketName, tilt, tiltMove, tiltEnd, toggleTear, tearLabel, stubTf, stubOp } = this.renderVals();
+    return (
+<div id="top" style={st(`background: ${t.bg}; color: ${t.ink}; font-family: 'DM Sans', system-ui, sans-serif; min-height: 100%; overflow-x: clip`)}>
+
+<header style={st(`position: sticky; top: 0; z-index: 30; background: ${t.navBg}; backdrop-filter: blur(12px); border-bottom: 1px solid ${t.line}`)}>
+<div style={st(`max-width: 1360px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px`)}>
+<a href="#top" style={st(`display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.02em`)}>
+<span style={st(`width: 34px; height: 34px; border-radius: 50%; background: ${t.a1}; color: ${t.onA1}; display: grid; place-items: center; font-size: 18px`)}>H</span>
 Hult Prize UCEK
 </a>
-<nav aria-label="Sections" style="display: flex; flex-wrap: wrap; gap: 6px 18px; margin-left: auto; font-size: 15px; font-weight: 500">
-<a href="#board" style="text-decoration: none">Board</a>
-<a href="#wall" style="text-decoration: none">Swipe</a>
-<a href="#journey" style="text-decoration: none">Road</a>
-<a href="#persona" style="text-decoration: none">Persona</a>
-<a href="#magnets" style="text-decoration: none">Magnets</a>
-<a href="#backers" style="text-decoration: none">Backers</a>
-<a href="#team" style="text-decoration: none">Team</a>
-<a href="#ticket" style="text-decoration: none">Ticket</a>
+<nav aria-label="Sections" style={st(`display: flex; flex-wrap: wrap; gap: 6px 18px; margin-left: auto; font-size: 15px; font-weight: 500`)}>
+<a href="#board" style={st(`text-decoration: none`)}>Board</a>
+<a href="#wall" style={st(`text-decoration: none`)}>Swipe</a>
+<a href="#journey" style={st(`text-decoration: none`)}>Road</a>
+<a href="#persona" style={st(`text-decoration: none`)}>Persona</a>
+<a href="#magnets" style={st(`text-decoration: none`)}>Magnets</a>
+<a href="#backers" style={st(`text-decoration: none`)}>Backers</a>
+<a href="#judges" style={st(`text-decoration: none`)}>Judges</a>
+<a href="#team" style={st(`text-decoration: none`)}>Team</a>
+<a href="#ticket" style={st(`text-decoration: none`)}>Ticket</a>
 </nav>
-<div role="group" aria-label="Colour mode" style="display: flex; gap: 4px; padding: 4px; border: 1px solid {{t.line}}; border-radius: 999px">
-<sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+<div role="group" aria-label="Colour mode" style={st(`display: flex; gap: 4px; padding: 4px; border: 1px solid ${t.line}; border-radius: 999px`)}>
+{modes.map((m, __i) => (<React.Fragment key={__i}>
+<button onClick={m.pick} aria-pressed={m.on} style={st(`display: flex; align-items: center; gap: 7px; border: 0; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 700; background: ${m.bg}; color: ${m.fg}`)}>
+<span style={st(`width: 12px; height: 12px; border-radius: 50%; background: ${m.dot}; border: 2px solid ${m.fg}`)}></span>{m.label}
+</button>
+</React.Fragment>))}
+</div>
+<a href="#vision" style={st(`display: flex; align-items: center; gap: 8px; text-decoration: none; border: 1px solid ${t.line}; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700`)}>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 17v5" /><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z" /></svg>
+Vision board · {pinnedCount}
+</a>
+</div>
+</header>
+
+<section id="board" style={st(`padding: 28px 24px 24px`)}>
+<div style={st(`max-width: 1360px; margin: 0 auto`)}>
+<p style={st(`position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)`)}>This interactive board uses mouse and touch. The same content is available in the sections below.</p>
+<div style={st(`display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; padding-bottom: 16px`)}>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>Student-led · University College of Engineering, Kariavattom</p>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.a2}`)}>Move the cards · double-click to drop your dream</p>
+</div>
+
+<div onPointerDown={boardDown} onPointerMove={boardMove} onPointerUp={boardUp} onDoubleClick={boardDouble} style={st(`position: relative; height: ${w.bh}px; overflow: hidden; border-radius: 32px; border: 1px solid ${t.line}; background-color: ${t.board}; background-image: radial-gradient(circle, ${t.dot} 1.6px, transparent 1.9px); background-size: 40px 40px; touch-action: none; user-select: none`)}>
+
+<div style={st(`position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: ${w.layer}; transform-origin: 0 0`)}>
+
+<svg width="6000" height="4000" viewBox="0 0 6000 4000" aria-hidden="true" style={st(`position: absolute; left: -3000px; top: -2000px; overflow: visible; pointer-events: none; opacity: ${w.threadOp}; transition: opacity .3s`)}>
+{w.threads.map((th, __i) => (<React.Fragment key={__i}>
+<path d={th.d} fill="none" stroke={t.a3} strokeWidth="3" strokeLinecap="round" />
+</React.Fragment>))}
+</svg>
+
+<div style={st(`position: absolute; left: -350px; top: -190px; width: 700px; text-align: center; pointer-events: none`)}>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: ${t.mute}`)}>Hult Prize · UCEK</p>
+<h1 style={st(`margin-top: 12px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; letter-spacing: -0.045em; line-height: 0.88`)}>
+<span style={st(`display: block; font-size: 52px; font-weight: 500; letter-spacing: -0.02em`)}>Empowering</span>
+<span style={st(`display: block; font-size: 150px; color: ${t.a1}`)}>dreamers</span>
+</h1>
+<p style={st(`margin: 12px auto 0; max-width: 520px; font-size: 20px; line-height: 1.45; color: ${t.mute}`)}>Hult Prize UCEK is a student-led organization dedicated to fostering innovation and entrepreneurship among students.</p>
+</div>
+
+{w.cards.map((c, __i) => (<React.Fragment key={__i}>
+<div onPointerDown={c.down} style={st(`position: absolute; left: ${c.x}px; top: ${c.y}px; width: 220px; opacity: ${c.op}; transform: rotate(${c.rot}deg) scale(${c.sc}); transition: ${c.tr}; cursor: grab; z-index: ${c.z}`)}>
+<span style={st(`position: absolute; left: 50%; top: -12px; margin-left: -12px; width: 24px; height: 24px; border-radius: 50%; background: ${t.a3}; border: 3px solid ${t.bg}; z-index: 2`)}></span>
+<div style={st(`border-radius: 20px; overflow: hidden; background: ${t.surface}; border: 1px ${c.bstyle} ${t.line}; box-shadow: ${c.shadow}`)}>
+<div style={st(`position: relative; height: ${c.h}px; background: ${c.art}; color: ${t.cardInk}`)}>
+<span style={st(`position: absolute; left: 12px; top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid ${t.cardInk}; border-radius: 999px; padding: 3px 9px`)}>{c.kind}</span>
+<span style={st(`position: absolute; left: 14px; bottom: 10px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: ${c.gsize}px; letter-spacing: -0.04em; line-height: 1`)}>{c.glyph}</span>
+</div>
+<div style={st(`padding: 12px 14px 14px`)}>
+<button onClick={c.open} style={st(`display: block; width: 100%; padding: 0; border: 0; background: transparent; color: ${t.ink}; text-align: left; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 21px; letter-spacing: -0.02em; line-height: 1.1; cursor: inherit`)}>{c.title}</button>
+</div>
+</div>
+</div>
+</React.Fragment>))}
+
+{w.dreams.map((d, __i) => (<React.Fragment key={__i}>
+<div onPointerDown={d.down} style={st(`position: absolute; left: ${d.x}px; top: ${d.y}px; width: 200px; opacity: ${d.op}; transform: rotate(${d.rot}deg) scale(${d.sc}); transition: ${d.tr}; cursor: grab; z-index: ${d.z}`)}>
+<span style={st(`position: absolute; left: 50%; top: -11px; margin-left: -11px; width: 22px; height: 22px; border-radius: 50%; background: ${t.a3}; border: 3px solid ${t.bg}; z-index: 2`)}></span>
+<div className="popin" style={st(`min-height: 110px; border-radius: 6px; padding: 18px 16px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; background: ${d.bg}; color: ${t.cardInk}; box-shadow: 0 12px 28px rgba(0,0,0,0.25)`)}>
+<p style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere`)}>{d.text}</p>
+<div style={st(`display: flex; align-items: center; justify-content: space-between; gap: 8px`)}>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase`)}>{d.tag}</span>
+<button onPointerDown={stop} onClick={d.remove} aria-label={`Remove dream: ${d.text}`} style={st(`border: 1px solid ${t.cardInk}; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; background: transparent; color: ${t.cardInk}`)}>Remove</button>
+</div>
+</div>
+</div>
+</React.Fragment>))}
+
+{w.sparks.map((sp, __i) => (<React.Fragment key={__i}>
+<button onPointerDown={stop} onClick={sp.take} aria-label="Collect a hidden spark" style={st(`position: absolute; left: ${sp.x}px; top: ${sp.y}px; width: 56px; height: 56px; margin: -28px 0 0 -28px; border: 0; border-radius: 50%; padding: 0; display: grid; place-items: center; background: ${t.a1}; color: ${t.onA1}; opacity: ${w.sparkOp}; box-shadow: 0 0 40px 12px ${t.a1}; z-index: 15; transition: opacity .4s`)}>
+<svg className="glow" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.1L22 12l-7.6 2.9L12 22l-2.4-7.1L2 12l7.6-2.9z" /></svg>
+</button>
+</React.Fragment>))}
+
+</div>
+
+<div style={st(`position: absolute; inset: 0; pointer-events: none; background: ${w.night}; z-index: 5`)}></div>
+
+<div onPointerDown={stop} style={st(`position: absolute; left: 16px; top: 16px; z-index: 10; max-width: calc(100% - 220px); display: flex; flex-direction: column; align-items: flex-start; gap: 8px`)}>
+<div style={st(`display: flex; flex-wrap: wrap; gap: 8px`)}>
+<span className="ctl" style={st(`background: ${t.surface}; color: ${t.ink}; border-color: ${t.line}`)}>Sparks {w.found}/5</span>
+<span className="ctl" style={st(`background: ${t.surface}; color: ${t.ink}; border-color: ${t.line}`)}>Dreams {w.dreamCount}</span>
+</div>
+{w.hasToast && (<>
+<p aria-live="polite" style={st(`background: ${t.ink}; color: ${t.bg}; border-radius: 14px; padding: 10px 14px; font-size: 14px; font-weight: 500; line-height: 1.4; max-width: 340px`)}>{w.toast}</p>
+</>)}
+{w.allFound && (<>
+<p style={st(`background: ${t.a1}; color: ${t.onA1}; border-radius: 14px; padding: 12px 16px; font-size: 14px; font-weight: 700; line-height: 1.4; max-width: 340px`)}>All five sparks found. [SECRET MESSAGE FROM THE TEAM]</p>
+</>)}
+</div>
+
+<div onPointerDown={stop} style={st(`position: absolute; right: 16px; top: 16px; z-index: 10; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px`)}>
+<button className="ctl" onClick={toggleThreads} aria-pressed={w.threadsOn} title="Show or hide the red threads" style={st(`background: ${w.thBg}; color: ${w.thFg}`)}>Threads</button>
+<button className="ctl" onClick={toggleLantern} aria-pressed={w.lanternOn} title="Darken the board and light only around your cursor" style={st(`background: ${w.lnBg}; color: ${w.lnFg}`)}>Lantern</button>
+</div>
+
+{w.hasDrawer && (<>
+<aside onPointerDown={stop} onDoubleClick={stop} style={st(`position: absolute; right: 16px; bottom: 16px; z-index: 12; width: min(310px, calc(100% - 32px)); border-radius: 24px; overflow: hidden; background: ${t.surface}; color: ${t.ink}; border: 1px solid ${t.line}; box-shadow: 0 20px 50px rgba(0,0,0,0.35)`)}>
+<div style={st(`height: 90px; background: ${w.drawer.art}; color: ${t.cardInk}; position: relative`)}>
+<span style={st(`position: absolute; left: 16px; bottom: 10px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.04em; line-height: 1`)}>{w.drawer.glyph}</span>
+</div>
+<div style={st(`padding: 14px 16px 16px`)}>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>{w.drawer.kind}</p>
+<h3 style={st(`margin-top: 6px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.03em; line-height: 1`)}>{w.drawer.title}</h3>
+<p style={st(`margin-top: 10px; font-size: 15px; line-height: 1.5`)}>{w.drawer.body}</p>
+<p style={st(`margin-top: 8px; font-size: 13px; line-height: 1.5; color: ${t.mute}`)}>{w.drawer.extra}</p>
+<div style={st(`margin-top: 14px; display: flex; gap: 8px`)}>
+<button onClick={w.drawer.pin} style={st(`border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 14px; background: ${t.ink}; color: ${t.bg}`)}>{w.drawer.pinLabel}</button>
+<button onClick={closeDrawer} style={st(`border: 2px solid ${t.ink}; border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 14px; background: transparent; color: ${t.ink}`)}>Close</button>
+</div>
+</div>
+</aside>
+</>)}
+
+</div>
+
+<div aria-live="polite" style={st(`margin-top: 14px; border-radius: 24px; padding: 18px 22px; background: ${t.ink}; color: ${t.bg}; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; min-height: 124px`)}>
+<div style={st(`flex: 1 1 380px; min-width: 0`)}>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8`)}>{bar.kicker}</p>
+<h3 style={st(`margin-top: 6px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.03em; line-height: 1.05`)}>{bar.title}</h3>
+<p style={st(`margin-top: 6px; max-width: 70ch; font-size: 15px; line-height: 1.45`)}>{bar.body}</p>
+</div>
+<div style={st(`display: flex; flex-direction: column; align-items: flex-start; gap: 12px`)}>
+<div style={st(`display: flex; gap: 6px`)} aria-hidden="true">
+{bar.dots.map((dt, __i) => (<React.Fragment key={__i}>
+<span style={st(`width: 22px; height: 6px; border-radius: 999px; background: ${dt.bg}; transition: background .3s`)}></span>
+</React.Fragment>))}
+</div>
+<div style={st(`display: flex; flex-wrap: wrap; gap: 8px`)}>
+{bar.showTour && (<>
+<button onClick={tourPrev} style={st(`border: 1px solid currentColor; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; background: transparent; color: ${t.bg}`)}>Back</button>
+<button onClick={tourPlay} style={st(`border: 1px solid currentColor; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; background: transparent; color: ${t.bg}`)}>{bar.playLabel}</button>
+<button onClick={tourNext} style={st(`border: 1px solid currentColor; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; background: transparent; color: ${t.bg}`)}>Next</button>
+<button onClick={stopTour} style={st(`border: 0; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700; background: ${t.a1}; color: ${t.onA1}`)}>Exit tour</button>
+</>)}
+{bar.showCd && (<>
+<button onClick={startTour} style={st(`border: 0; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700; background: ${t.a1}; color: ${t.onA1}`)}>Start now</button>
+<button onClick={skipCd} style={st(`border: 1px solid currentColor; border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 700; background: transparent; color: ${t.bg}`)}>Skip the tour</button>
+</>)}
+{bar.showIdle && (<>
+<button onClick={startTour} style={st(`border: 0; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700; background: ${t.a1}; color: ${t.onA1}`)}>Replay the tour</button>
+</>)}
+</div>
+</div>
+</div>
+
+<div style={st(`margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end`)}>
+<div style={st(`flex: 1 1 320px; min-width: 0`)}>
+<label htmlFor="dream-input" style={st(`display: block; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>Your dream in one line ({draftLeft} left)</label>
+<input id="dream-input" type="text" maxLength="80" value={draft} onChange={setDraft} placeholder="Solar chargers for market stalls" style={st(`margin-top: 8px; width: 100%; border: 2px solid ${t.ink}; border-radius: 16px; padding: 14px 16px; font-family: inherit; font-size: 17px; background: ${t.surface}; color: ${t.ink}`)} />
+</div>
+<button onClick={dropDream} style={st(`border: 0; border-radius: 999px; padding: 16px 28px; font-weight: 700; font-size: 16px; background: ${t.a1}; color: ${t.onA1}`)}>Pin it to the board</button>
+<p style={st(`flex: 1 1 260px; min-width: 0; font-size: 14px; line-height: 1.5; color: ${t.mute}`)}>Each dream is tied to its nearest neighbour and clears when you reload. Five sparks are hidden on the board, and the Lantern shows where.</p>
+</div>
+</div>
+</section>
+
+<div className="marqwrap" style={st(`border-top: 1px solid ${t.line}; border-bottom: 1px solid ${t.line}; overflow: hidden; padding: 14px 0`)} aria-hidden="true">
+<div className="marq">
+{marquee.map((mq, __i) => (<React.Fragment key={__i}>
+<span style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 54px; letter-spacing: -0.03em; text-transform: uppercase; padding: 0 28px; white-space: nowrap; color: ${mq.fill}; -webkit-text-stroke: 2px ${t.ink}`)}>{mq.word}</span>
+</React.Fragment>))}
+</div>
+</div>
+
+<section id="wall" style={st(`padding: 88px 24px 56px`)}>
+<div style={st(`max-width: 1280px; margin: 0 auto`)}>
+<div style={st(`display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px`)}>
+<h2 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(48px, 8vw, 104px); letter-spacing: -0.045em; line-height: 0.9`)}>Swipe the wall</h2>
+<p style={st(`max-width: 40ch; color: ${t.mute}; font-size: 17px; line-height: 1.5`)}>Drag a card right to pin it, left to pass. Dashed cards are placeholders for content to come.</p>
+</div>
+<div style={st(`margin-top: 36px; display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start`)}>
+
+<div style={st(`flex: 1 1 380px; min-width: 0; max-width: 520px`)}>
+<div onPointerMove={deckMove} onPointerUp={deckUp} style={st(`position: relative; height: 470px; touch-action: pan-y; user-select: none`)}>
+{deck.map((k, __i) => (<React.Fragment key={__i}>
+<div onPointerDown={k.down} style={st(`position: absolute; left: 50%; top: 0; width: min(330px, 92%); margin-left: calc(min(330px, 92%) / -2); height: 440px; z-index: ${k.z}; transform: ${k.tf}; opacity: ${k.op}; transition: ${k.tr}; pointer-events: ${k.pe}; cursor: ${k.cursor}`)}>
+<div style={st(`height: 100%; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; background: ${t.surface}; border: 1px ${k.bstyle} ${t.line}; box-shadow: 0 24px 50px rgba(0,0,0,0.22)`)}>
+<div style={st(`position: relative; flex: 1 1 auto; min-height: 0; background: ${k.art}; color: ${t.cardInk}`)}>
+<span style={st(`position: absolute; left: 16px; top: 16px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid ${t.cardInk}; border-radius: 999px; padding: 4px 10px`)}>{k.kind}</span>
+<span style={st(`position: absolute; left: 18px; bottom: 14px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: ${k.gsize}px; letter-spacing: -0.04em; line-height: 1`)}>{k.glyph}</span>
+<span style={st(`position: absolute; right: 16px; top: 16px; border: 3px solid ${t.cardInk}; border-radius: 12px; padding: 4px 12px; font-weight: 800; font-size: 20px; letter-spacing: 0.06em; transform: rotate(8deg); opacity: ${k.stampPin}`)}>PIN</span>
+<span style={st(`position: absolute; right: 16px; top: 60px; border: 3px solid ${t.cardInk}; border-radius: 12px; padding: 4px 12px; font-weight: 800; font-size: 20px; letter-spacing: 0.06em; transform: rotate(-8deg); opacity: ${k.stampSkip}`)}>PASS</span>
+</div>
+<div style={st(`padding: 16px 20px 20px; flex: none`)}>
+<h3 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.03em; line-height: 1.05`)}>{k.title}</h3>
+<p style={st(`margin-top: 8px; font-size: 14.5px; line-height: 1.5; color: ${t.mute}`)}>{k.body}</p>
+</div>
+</div>
+</div>
+</React.Fragment>))}
+</div>
+<div style={st(`margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px`)}>
+<button onClick={deckPass} style={st(`border: 2px solid ${t.ink}; border-radius: 999px; padding: 12px 26px; font-weight: 700; font-size: 16px; background: transparent; color: ${t.ink}`)}>← Pass</button>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>{deckCount}</span>
+<button onClick={deckPin} style={st(`border: 0; border-radius: 999px; padding: 14px 28px; font-weight: 700; font-size: 16px; background: ${t.a1}; color: ${t.onA1}`)}>Pin →</button>
+</div>
+</div>
+
+<div id="vision" style={st(`flex: 1 1 360px; min-width: 0; border: 2px dashed ${t.line}; border-radius: 32px; padding: 24px; min-height: 470px`)}>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>Your vision board · {pinnedCount} pinned</p>
+{noPinned && (<>
+<p style={st(`margin-top: 16px; max-width: 36ch; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; letter-spacing: -0.03em; line-height: 1.05; color: ${t.mute}`)}>Swipe right on anything you like. It lands here.</p>
+</>)}
+<div style={st(`margin-top: 18px; display: flex; flex-wrap: wrap; gap: 16px`)}>
+{pinnedList.map((p, __i) => (<React.Fragment key={__i}>
+<button className="chipx" onClick={p.unpin} aria-label={`Remove ${p.title} from vision board`} style={st(`width: 150px; min-height: 130px; border: 0; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; text-align: left; background: ${p.bg}; color: ${t.cardInk}; transform: rotate(${p.rot}deg); box-shadow: 0 10px 24px rgba(0,0,0,0.2)`)}>
+<span style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: -0.02em; line-height: 1.1`)}>{p.title}</span>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase`)}>Tap to remove</span>
+</button>
+</React.Fragment>))}
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section id="journey" style={st(`padding: 56px 24px 56px; background: ${t.surface}; border-top: 1px solid ${t.line}; border-bottom: 1px solid ${t.line}`)}>
+<div style={st(`max-width: 1280px; margin: 0 auto`)}>
+<div style={st(`display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px`)}>
+<h2 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 6.5vw, 84px); letter-spacing: -0.04em; line-height: 0.92`)}>The road ahead</h2>
+<div style={st(`display: flex; flex-wrap: wrap; gap: 10px; align-items: center`)}>
+<p style={st(`max-width: 32ch; color: ${t.mute}; font-size: 16px; line-height: 1.5`)}>Tap a stop, or send the runner down the whole road.</p>
+<button onClick={road.run} style={st(`border: 0; border-radius: 999px; padding: 13px 24px; font-weight: 700; font-size: 16px; background: ${t.a1}; color: ${t.onA1}`)}>{road.runLabel}</button>
+</div>
+</div>
+<div style={st(`margin-top: 28px; position: relative; width: 100%; height: 360px`)}>
+<svg viewBox="0 0 1000 360" preserveAspectRatio="none" aria-hidden="true" style={st(`position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible`)}>
+<path d="M60 290 C 200 290, 200 110, 340 110 S 500 250, 640 250 S 800 70, 940 70" fill="none" stroke={t.line} strokeWidth="8" strokeLinecap="round" strokeDasharray="2 16" vectorEffect="non-scaling-stroke" />
+<path d="M60 290 C 200 290, 200 110, 340 110 S 500 250, 640 250 S 800 70, 940 70" pathLength="100" fill="none" stroke={t.a1} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${road.dash} 100`} vectorEffect="non-scaling-stroke" style={st(`transition: stroke-dasharray .8s ease`)} />
+</svg>
+{road.nodes.map((n, __i) => (<React.Fragment key={__i}>
+<button onClick={n.pick} aria-pressed={n.on} style={st(`position: absolute; left: ${n.x}%; top: ${n.y}%; width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%; border: 3px solid ${t.ink}; display: grid; place-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; background: ${n.bg}; color: ${n.fg}`)}>{n.num}</button>
+<span style={st(`position: absolute; left: ${n.x}%; top: ${n.y}%; transform: translate(-50%, 50px); font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: ${t.mute}`)}>{n.label}</span>
+</React.Fragment>))}
+<span aria-hidden="true" style={st(`position: absolute; left: ${road.rx}%; top: ${road.ry}%; width: 44px; height: 44px; margin: -64px 0 0 -22px; border-radius: 50%; display: grid; place-items: center; background: ${t.a3}; color: ${t.bg}; box-shadow: 0 8px 20px rgba(0,0,0,0.3); transition: left .8s cubic-bezier(.3,.8,.3,1), top .8s cubic-bezier(.3,.8,.3,1); pointer-events: none`)}>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.1L22 12l-7.6 2.9L12 22l-2.4-7.1L2 12l7.6-2.9z" /></svg>
+</span>
+</div>
+<div aria-live="polite" style={st(`margin-top: 20px; border-radius: 28px; padding: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 22px; background: ${road.art}; color: ${t.cardInk}`)}>
+<div style={st(`flex: 1 1 320px; min-width: 0`)}>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase`)}>Stop {road.num} of 4</p>
+<h3 style={st(`margin-top: 8px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(30px, 4.5vw, 52px); letter-spacing: -0.035em; line-height: 1`)}>{road.title}</h3>
+<p style={st(`margin-top: 12px; max-width: 54ch; font-size: 18px; line-height: 1.5`)}>{road.body}</p>
+<p style={st(`margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase`)}>{road.extra}</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="persona" style={st(`padding: 88px 24px`)}>
+<div style={st(`max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: stretch`)}>
+<div style={st(`flex: 1 1 360px; min-width: 0`)}>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>No submit button. Just slide.</p>
+<h2 style={st(`margin-top: 10px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 6.5vw, 84px); letter-spacing: -0.04em; line-height: 0.92`)}>Tune your changemaker</h2>
+<div style={st(`margin-top: 32px; display: grid; gap: 26px`)}>
+<div>
+<div style={st(`display: flex; justify-content: space-between; font-weight: 700; font-size: 15px`)}><label htmlFor="sl-a">Plan</label><label htmlFor="sl-a">Build</label></div>
+<input id="sl-a" type="range" min="0" max="100" step="1" value={sl.a} onChange={sl.setA} style={st(`width: 100%; height: 28px; accent-color: ${t.a1}`)} />
+</div>
+<div>
+<div style={st(`display: flex; justify-content: space-between; font-weight: 700; font-size: 15px`)}><label htmlFor="sl-b">Numbers</label><label htmlFor="sl-b">Stories</label></div>
+<input id="sl-b" type="range" min="0" max="100" step="1" value={sl.b} onChange={sl.setB} style={st(`width: 100%; height: 28px; accent-color: ${t.a2}`)} />
+</div>
+<div>
+<div style={st(`display: flex; justify-content: space-between; font-weight: 700; font-size: 15px`)}><label htmlFor="sl-c">Solo</label><label htmlFor="sl-c">Squad</label></div>
+<input id="sl-c" type="range" min="0" max="100" step="1" value={sl.c} onChange={sl.setC} style={st(`width: 100%; height: 28px; accent-color: ${t.a3}`)} />
+</div>
+</div>
+</div>
+<div aria-live="polite" style={st(`flex: 1 1 400px; min-width: 0; position: relative; overflow: hidden; border-radius: 36px; padding: 36px; min-height: 440px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; background: ${persona.art}; color: ${t.cardInk}`)}>
+<div>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase`)}>{persona.prefix}</p>
+<h3 style={st(`margin-top: 6px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(60px, 10vw, 128px); letter-spacing: -0.055em; line-height: 0.88`)}>{persona.title}</h3>
+<p style={st(`margin-top: 16px; max-width: 46ch; font-size: 18px; line-height: 1.5`)}>{persona.body}</p>
+<p style={st(`margin-top: 8px; max-width: 46ch; font-size: 15px; line-height: 1.5`)}>Pair up with: {persona.pair}</p>
+</div>
+<div>
+<div style={st(`display: grid; gap: 8px; max-width: 360px`)}>
+{persona.bars.map((b, __i) => (<React.Fragment key={__i}>
+<div style={st(`display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 10px; font-size: 13px; font-weight: 700`)}><span>{b.label}</span><span style={st(`display: block; height: 10px; border-radius: 999px; background: ${t.bg}; opacity: 0.9`)}><span style={st(`display: block; height: 10px; border-radius: 999px; background: ${t.ink}; width: ${b.v}%; transition: width .25s ease`)}></span></span></div>
+</React.Fragment>))}
+</div>
+<a href="#board" onClick={persona.pinIt} style={st(`margin-top: 20px; display: inline-block; text-decoration: none; border-radius: 999px; padding: 14px 24px; font-weight: 700; font-size: 16px; background: ${t.ink}; color: ${t.bg}`)}>Pin this persona to the dream board</a>
+</div>
+</div>
+</div>
+</section>
+
+<section id="magnets" style={st(`padding: 40px 24px 88px; background: ${t.surface}; border-top: 1px solid ${t.line}; border-bottom: 1px solid ${t.line}`)}>
+<div style={st(`max-width: 1280px; margin: 0 auto; padding-top: 56px`)}>
+<div style={st(`display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px`)}>
+<h2 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 6.5vw, 84px); letter-spacing: -0.04em; line-height: 0.92`)}>Pitch magnets</h2>
+<p style={st(`max-width: 40ch; color: ${t.mute}; font-size: 16px; line-height: 1.5`)}>Drag words into the strip. They read left to right. Practice prompts only, not the official challenge.</p>
+</div>
+<div style={st(`margin-top: 28px; overflow-x: auto; border-radius: 28px`)}>
+<div onPointerMove={mgMove} onPointerUp={mgUp} style={st(`position: relative; width: 880px; height: 340px; border-radius: 28px; background: ${t.bg}; border: 1px solid ${t.line}; touch-action: none; user-select: none`)}>
+<div style={st(`position: absolute; left: 0; right: 0; bottom: 0; height: 90px; border-top: 2px dashed ${t.line}; border-radius: 0 0 28px 28px; background: ${t.board}`)}>
+<span style={st(`position: absolute; left: 18px; top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>Pitch strip · A venture for…</span>
+</div>
+{magnets.map((m, __i) => (<React.Fragment key={__i}>
+<div onPointerDown={m.down} style={st(`position: absolute; left: ${m.x}px; top: ${m.y}px; z-index: ${m.z}; white-space: nowrap; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 18px; background: ${m.bg}; color: ${t.cardInk}; transform: rotate(${m.rot}deg); box-shadow: 0 6px 14px rgba(0,0,0,0.2); cursor: grab`)}>{m.word}</div>
+</React.Fragment>))}
+</div>
+</div>
+<div style={st(`margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 22px`)}>
+<p aria-live="polite" style={st(`flex: 1 1 380px; min-width: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(24px, 3vw, 36px); letter-spacing: -0.03em; line-height: 1.15`)}>{magSentence}</p>
+<div style={st(`display: flex; flex-wrap: wrap; gap: 10px`)}>
+<button onClick={mgShuffle} style={st(`border: 2px solid ${t.ink}; border-radius: 999px; padding: 12px 22px; font-weight: 700; font-size: 15px; background: transparent; color: ${t.ink}`)}>Scatter</button>
+<button onClick={mgClear} style={st(`border: 2px solid ${t.ink}; border-radius: 999px; padding: 12px 22px; font-weight: 700; font-size: 15px; background: transparent; color: ${t.ink}`)}>Clear strip</button>
+<a href="#board" onClick={mgPin} style={st(`text-decoration: none; border-radius: 999px; padding: 14px 24px; font-weight: 700; font-size: 15px; background: ${t.a1}; color: ${t.onA1}`)}>Pin it to the dream board</a>
+</div>
+</div>
+</div>
+</section>
+
+<section id="backers" style={st(`padding: 88px 24px 40px`)}>
+<div style={st(`max-width: 1280px; margin: 0 auto`)}>
+<h2 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 6.5vw, 84px); letter-spacing: -0.04em; line-height: 0.92`)}>Who backs the wall</h2>
+<p style={st(`margin-top: 12px; color: ${t.mute}; font-size: 16px`)}>Hover or tap a slab to open it.</p>
+<div className="acc" style={st(`margin-top: 28px`)}>
+{backers.map((b, __i) => (<React.Fragment key={__i}>
+<button onMouseEnter={b.pick} onClick={b.pick} aria-expanded={b.on} style={st(`flex: ${b.fx} 1 0; min-width: 0; min-height: ${b.mh}px; border: 0; border-radius: 26px; padding: 0; overflow: hidden; text-align: left; background: ${b.bg}; color: ${t.cardInk}; transition: flex .5s cubic-bezier(.3,.8,.3,1), min-height .4s ease`)}>
+<span style={st(`display: flex; height: 100%; flex-direction: column; justify-content: space-between; gap: 14px; padding: 20px`)}>
+<span className="vt" style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: ${b.fs}px; letter-spacing: -0.03em; line-height: 1; white-space: nowrap; align-self: flex-start`)}>{b.name}</span>
+<span style={st(`display: ${b.dd}; flex-direction: column; gap: 6px`)}>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase`)}>Partner</span>
+<span style={st(`font-size: 15px; line-height: 1.45`)}>[ADD HOW {b.name} SUPPORTS THE CHAPTER]</span>
+</span>
+</span>
+</button>
+</React.Fragment>))}
+</div>
+</div>
+</section>
+
+<section id="judges" style={st(`padding: 72px 24px 80px; background: ${t.surface}; border-top: 1px solid ${t.line}; border-bottom: 1px solid ${t.line}`)}>
+<div style={st(`max-width: 1280px; margin: 0 auto`)}>
+<div style={st(`display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px`)}>
+<h2 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 6.5vw, 84px); letter-spacing: -0.04em; line-height: 0.92`)}>Meet the panel</h2>
+<p style={st(`max-width: 42ch; color: ${t.mute}; font-size: 16px; line-height: 1.5`)}>Five judges and two guests. Tap a card to read the full profile. Contact details stay hidden until you ask for them.</p>
+</div>
+<div role="group" aria-label="Filter the panel" style={st(`margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center`)}>
+{jud.filters.map((f, __i) => (<React.Fragment key={__i}>
+<button onClick={f.pick} aria-pressed={f.on} style={st(`border: 2px solid ${t.ink}; border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 700; background: ${f.bg}; color: ${f.fg}`)}>{f.label}</button>
+</React.Fragment>))}
+<button onClick={jud.shuffle} style={st(`border: 2px dashed ${t.ink}; border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 700; background: transparent; color: ${t.ink}`)}>Shuffle the panel</button>
+</div>
+
+{jud.hasSel && (<>
+<section aria-live="polite" style={st(`margin-top: 24px; border-radius: 32px; overflow: hidden; display: flex; flex-wrap: wrap; background: ${t.bg}; border: 2px solid ${t.ink}`)}>
+<div style={st(`flex: 1 1 260px; min-height: 280px; position: relative; background: ${jud.sel.art}; color: ${t.cardInk}`)}>
+<span style={st(`position: absolute; left: 20px; top: 20px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid ${t.cardInk}; border-radius: 999px; padding: 4px 12px`)}>{jud.sel.kind}</span>
+<span style={st(`position: absolute; left: 20px; bottom: 14px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(110px, 16vw, 190px); letter-spacing: -0.06em; line-height: 0.8`)}>{jud.sel.initials}</span>
+</div>
+<div style={st(`flex: 2 1 420px; min-width: 0; padding: 28px 30px`)}>
+<h3 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(32px, 4.5vw, 56px); letter-spacing: -0.04em; line-height: 0.98`)}>{jud.sel.name}</h3>
+<p style={st(`margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: ${t.mute}`)}>{jud.sel.role}</p>
+<p style={st(`margin-top: 16px; max-width: 62ch; font-size: 17px; line-height: 1.6`)}>{jud.sel.bio}</p>
+<div style={st(`margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px`)}>
+{jud.sel.stats.map((chip, __i) => (<React.Fragment key={__i}>
+<span style={st(`border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; background: ${chip.bg}; color: ${t.cardInk}; transform: rotate(${chip.rot}deg)`)}>{chip.label}</span>
+</React.Fragment>))}
+</div>
+<div style={st(`margin-top: 20px; display: grid; gap: 10px`)}>
+{jud.sel.hasPhone && (<>
+<div style={st(`display: flex; flex-wrap: wrap; align-items: center; gap: 10px`)}>
+<button onClick={jud.sel.togglePhone} style={st(`border: 2px solid ${t.ink}; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; background: transparent; color: ${t.ink}`)}>{jud.sel.phoneBtn}</button>
+{jud.sel.phoneShown && (<>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 15px; user-select: all`)}>{jud.sel.phone}</span>
+<button onClick={jud.sel.copyPhone} style={st(`border: 0; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700; background: ${t.a1}; color: ${t.onA1}`)}>{jud.sel.phoneCopy}</button>
+</>)}
+</div>
+</>)}
+{jud.sel.hasEmail && (<>
+<div style={st(`display: flex; flex-wrap: wrap; align-items: center; gap: 10px`)}>
+<button onClick={jud.sel.toggleEmail} style={st(`border: 2px solid ${t.ink}; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; background: transparent; color: ${t.ink}`)}>{jud.sel.emailBtn}</button>
+{jud.sel.emailShown && (<>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 15px; overflow-wrap: anywhere; user-select: all`)}>{jud.sel.email}</span>
+<button onClick={jud.sel.copyEmail} style={st(`border: 0; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700; background: ${t.a1}; color: ${t.onA1}`)}>{jud.sel.emailCopy}</button>
+</>)}
+</div>
+</>)}
+</div>
+<button onClick={jud.closeSel} style={st(`margin-top: 22px; border: 0; border-radius: 999px; padding: 10px 20px; font-weight: 700; font-size: 14px; background: ${t.ink}; color: ${t.bg}`)}>Close profile</button>
+</div>
+</section>
+</>)}
+
+<div style={st(`margin-top: 28px; columns: 250px; column-gap: 18px`)}>
+{jud.cards.map((c, __i) => (<React.Fragment key={__i}>
+<article className="jcard" style={st(`break-inside: avoid; margin: 0 0 18px; border-radius: 24px; overflow: hidden; background: ${t.bg}; border: ${c.bw} solid ${c.bc}`)}>
+<button onClick={c.open} aria-label={`Open the profile of ${c.name}`} style={st(`display: block; width: 100%; padding: 0; border: 0; background: transparent; color: ${t.ink}; font: inherit; text-align: left`)}>
+<div style={st(`position: relative; height: ${c.h}px; background: ${c.art}; color: ${t.cardInk}`)}>
+<span style={st(`position: absolute; left: 14px; top: 14px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border: 1px solid ${t.cardInk}; border-radius: 999px; padding: 4px 10px`)}>{c.kind}</span>
+<span style={st(`position: absolute; left: 14px; bottom: 8px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 84px; letter-spacing: -0.06em; line-height: 0.8`)}>{c.initials}</span>
+</div>
+<div style={st(`padding: 16px 18px 20px`)}>
+<h3 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.03em; line-height: 1.05`)}>{c.name}</h3>
+<p style={st(`margin-top: 6px; font-size: 14px; line-height: 1.45; color: ${t.mute}`)}>{c.role}</p>
+<div style={st(`margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px`)}>
+{c.stats.map((chip, __i) => (<React.Fragment key={__i}>
+<span style={st(`border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700; background: ${chip.bg}; color: ${t.cardInk}; transform: rotate(${chip.rot}deg)`)}>{chip.label}</span>
+</React.Fragment>))}
+</div>
+</div>
+</button>
+</article>
+</React.Fragment>))}
+</div>
+</div>
+</section>
+
+<section id="team" style={st(`padding: 56px 24px 88px`)}>
+<div style={st(`max-width: 1280px; margin: 0 auto`)}>
+<div style={st(`display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px`)}>
+<h2 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 6.5vw, 84px); letter-spacing: -0.04em; line-height: 0.92`)}>Execom ’26</h2>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>Tap a poster to flip it</p>
+</div>
+<div style={st(`margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px`)}>
+{team.map((m, __i) => (<React.Fragment key={__i}>
+<button onClick={m.flip} aria-label={`Flip the card for ${m.name}`} style={st(`display: block; width: 100%; height: 380px; padding: 0; border: 0; background: transparent; perspective: 1100px; text-align: left; color: ${t.ink}`)}>
+<span style={st(`display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateY(${m.deg}deg) rotate(${m.tilt}deg); transition: transform .7s cubic-bezier(.3,.8,.3,1)`)}>
+<span style={st(`position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 22px; border-radius: 28px; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: ${m.bg}; color: ${t.cardInk}; border: 1px ${m.bstyle} ${t.line}`)}>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase`)}>Execom ’26</span>
+<span style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 130px; letter-spacing: -0.06em; line-height: 0.8`)}>{m.initials}</span>
+<span style={st(`display: block`)}>
+<span style={st(`display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.03em; line-height: 1.05`)}>{m.name}</span>
+<span style={st(`display: block; margin-top: 4px; font-size: 14px`)}>{m.role}</span>
+</span>
+</span>
+<span style={st(`position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 22px; border-radius: 28px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); background: ${t.surface}; border: 2px solid ${t.ink}`)}>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>About {m.name}</span>
+<span style={st(`font-size: 16px; line-height: 1.5`)}>[ADD A SHORT BIO]</span>
+<span style={st(`display: block; font-size: 14px; line-height: 1.6; color: ${t.mute}`)}>[LINKEDIN]<br />[EMAIL]</span>
+</span>
+</span>
+</button>
+</React.Fragment>))}
+</div>
+</div>
+</section>
+
+<footer id="ticket" style={st(`padding: 80px 24px 56px; border-top: 1px solid ${t.line}; background: ${t.surface}`)}>
+<div style={st(`max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 48px`)}>
+<div style={st(`flex: 1 1 400px; min-width: 0`)}>
+<h2 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(44px, 7vw, 100px); letter-spacing: -0.045em; line-height: 0.9`)}>Your idea belongs on <span style={st(`color: ${t.a1}`)}>this wall.</span></h2>
+<div style={st(`margin-top: 28px; max-width: 420px`)}>
+<label htmlFor="ticket-name" style={st(`display: block; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>Put your name on the ticket</label>
+<input id="ticket-name" type="text" maxLength="24" value={name} onChange={setName} placeholder="Your name" style={st(`margin-top: 8px; width: 100%; border: 2px solid ${t.ink}; border-radius: 16px; padding: 14px 16px; font-family: inherit; font-size: 17px; background: ${t.bg}; color: ${t.ink}`)} />
+</div>
+<div style={st(`margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center`)}>
+<a href="https://www.hultprize.org" style={st(`text-decoration: none; background: ${t.a1}; color: ${t.onA1}; border-radius: 999px; padding: 16px 30px; font-weight: 700; font-size: 17px`)}>Visit hultprize.org</a>
+<button onClick={toggleTear} style={st(`border: 2px solid ${t.ink}; border-radius: 999px; padding: 14px 24px; font-weight: 700; font-size: 16px; background: transparent; color: ${t.ink}`)}>{tearLabel}</button>
+</div>
+<p style={st(`margin-top: 14px; font-size: 14px; color: ${t.mute}`)}>[REGISTRATION LINK] · [CONTACT EMAIL]</p>
+</div>
+<div onPointerMove={tiltMove} onPointerLeave={tiltEnd} style={st(`flex: 1 1 420px; min-width: 0; display: grid; place-items: center; perspective: 1000px; padding: 20px 0`)}>
+<div style={st(`display: flex; width: min(520px, 100%); transform: rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg); transition: transform .15s ease-out; transform-style: preserve-3d`)}>
+<div style={st(`flex: 1 1 auto; min-width: 0; min-height: 250px; border-radius: 22px 0 0 22px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: ${t.a1}; color: ${t.onA1}; box-shadow: 0 24px 50px rgba(0,0,0,0.3)`)}>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase`)}>Admit one · Hult Prize UCEK</span>
+<span style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(30px, 5vw, 46px); letter-spacing: -0.04em; line-height: 0.95; text-transform: uppercase; overflow-wrap: anywhere`)}>{ticketName}</span>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase`)}>[EVENT DATE] · [VENUE]</span>
+</div>
+<div style={st(`flex: none; width: 92px; border-radius: 0 22px 22px 0; border-left: 3px dashed ${t.bg}; padding: 16px; display: grid; place-items: center; background: ${t.a1}; color: ${t.onA1}; transform: ${stubTf}; transform-origin: 0 100%; opacity: ${stubOp}; transition: transform .6s cubic-bezier(.3,.8,.3,1), opacity .6s ease; box-shadow: 0 24px 50px rgba(0,0,0,0.3)`)}>
+<span style={st(`writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap`)}>No. 001 · [SEAT]</span>
+</div>
+</div>
+</div>
+</div>
+<p style={st(`max-width: 1280px; margin: 48px auto 0; font-size: 14px; color: ${t.mute}`)}>Hult Prize UCEK · University College of Engineering, Kariavattom, Thiruvananthapuram</p>
+</footer>
+
+</div>
+    );
+  }
+}
+
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
