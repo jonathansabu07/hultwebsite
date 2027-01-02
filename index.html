@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hult Prize UCEK</title>
+<title>Hult Prize JEC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -59,12 +59,12 @@ const THEMES = {
 };
 
 const CARDS = [
-  { id: 'yathra', kind: 'event', kindLabel: 'Event', title: 'Yathra ’25', glyph: 'Y’25', h: 230, ax: 28, ay: 30, c1: 'a1', c2: 'a2',
-    body: 'An inter-college idea-pitching competition organized by Hult Prize UCEK, open to UG, PG and PhD students across India.',
-    short: 'An inter-college idea-pitching competition, open to UG, PG and PhD students across India.', extra: '[ADD DATES, VENUE AND HIGHLIGHTS]' },
+  { id: 'yathra', kind: 'event', kindLabel: 'Event', title: 'Event days: 5–6 Jan', glyph: '5–6', h: 230, ax: 28, ay: 30, c1: 'a1', c2: 'a2',
+    body: 'An inter-college idea-pitching competition organized by Hult Prize JEC, open to UG, PG and PhD students across India.',
+    short: 'An inter-college idea-pitching competition, open to UG, PG and PhD students across India.', extra: '5–6 January 2027 at Jyothi Engineering College, Shoranur. [ADD HIGHLIGHTS]' },
   { id: 'why', kind: 'about', kindLabel: 'About', title: 'Why Hult Prize?', glyph: '?', h: 150, ax: 70, ay: 40, c1: 'a2', c2: 'a3',
-    body: 'A student-led organization at the University College of Engineering, Kariavattom, dedicated to fostering innovation and entrepreneurship among students.',
-    short: 'Student-led innovation and entrepreneurship at the University College of Engineering, Kariavattom.', extra: '[ADD A PARAGRAPH ON WHY STUDENTS SHOULD JOIN]' },
+    body: 'A student-led organization at the Jyothi Engineering College, Shoranur, dedicated to fostering innovation and entrepreneurship among students.',
+    short: 'Student-led innovation and entrepreneurship at the Jyothi Engineering College, Shoranur.', extra: '[ADD A PARAGRAPH ON WHY STUDENTS SHOULD JOIN]' },
   { id: 'prize', kind: 'about', kindLabel: 'About', title: 'The Nobel Prize for students', glyph: '$1M', h: 190, ax: 30, ay: 60, c1: 'a3', c2: 'a1',
     body: 'Hult Prize chapters feed into a global student competition where the winning team receives a US$1M grant.',
     short: 'Chapters feed into a global student competition where the winning team receives a US$1M grant.', extra: '[ADD THIS YEAR’S CHALLENGE AND TIMELINE]' },
@@ -78,9 +78,9 @@ const CARDS = [
     short: 'KSUM, mulearn, unstop, iedc, fulva, uxshots, samrambhak and varsya back the chapter.', extra: '[ADD HOW EACH PARTNER SUPPORTS THE CHAPTER]' },
   { id: 'ph2', kind: 'about', kindLabel: 'About', title: '[ALUMNI STORY]', glyph: '“', h: 160, ax: 25, ay: 75, c1: 'a1', c2: 'a2', ph: true,
     body: '[A SHORT STORY FROM A PAST PARTICIPANT]', short: '[A SHORT STORY FROM A PAST PARTICIPANT]', extra: '[ADD FULL STORY]' },
-  { id: 'execom', kind: 'people', kindLabel: 'People', title: 'Executive Committee ’26', glyph: '’26', h: 140, ax: 65, ay: 55, c1: 'a2', c2: 'a3',
-    body: 'Led by Sruthi G S, University Representative. Scroll down to meet the team.',
-    short: 'Led by Sruthi G S, University Representative.', extra: '[ADD THE FULL COMMITTEE]' },
+  { id: 'execom', kind: 'people', kindLabel: 'People', title: 'Organising Team ’27', glyph: '’27', h: 140, ax: 65, ay: 55, c1: 'a2', c2: 'a3',
+    body: 'Six teams, one event: participation, judges and mentors, programme, food, media and games. Scroll down to meet them.',
+    short: 'Six teams working together for 5–6 January.', extra: '[ADD TEAM LEADS]' },
   { id: 'ph3', kind: 'event', kindLabel: 'Event', title: '[ON-CAMPUS ROUND]', glyph: '+', h: 200, ax: 50, ay: 25, c1: 'a3', c2: 'a1', ph: true,
     body: '[DATE · VENUE · ONE LINE ABOUT IT]', short: '[DATE · VENUE · ONE LINE ABOUT IT]', extra: '[ADD FULL DETAILS]' },
   { id: 'ph4', kind: 'people', kindLabel: 'People', title: '[TEAM PHOTO]', glyph: '+', h: 250, ax: 35, ay: 65, c1: 'a1', c2: 'a3', ph: true,
@@ -110,7 +110,7 @@ const TOUR = [
   { k: 'lantern' }, { k: 'yours' }
 ];
 const STAGES = [
-  { label: 'Campus', title: 'Pitch to your campus', body: 'Teams form around a problem and pitch to a local panel. The strongest ideas move forward.', extra: '[ADD UCEK CAMPUS ROUND DATE]', x: 60, y: 290 },
+  { label: 'Campus', title: 'Pitch to your campus', body: 'Teams form around a problem and pitch to a local panel. The strongest ideas move forward.', extra: '[ADD JEC CAMPUS ROUND DATE]', x: 60, y: 290 },
   { label: 'Regionals', title: 'Take it to a regional stage', body: 'Winning campus teams meet other teams from across a region and sharpen the pitch.', extra: '[ADD REGIONAL DETAILS]', x: 340, y: 110 },
   { label: 'Accelerator', title: 'Build with mentors', body: 'Selected teams work on turning the idea into a venture with coaching and feedback.', extra: '[ADD ACCELERATOR DETAILS]', x: 640, y: 250 },
   { label: 'Summit', title: 'Face the final stage', body: 'The capstone event where the winning team receives the US$1M grant.', extra: '[ADD THIS YEAR’S SUMMIT DETAILS]', x: 940, y: 70 }
@@ -123,11 +123,37 @@ const RESULTS = {
 const MAGNETS = ['street vendors', 'school kids', 'small farmers', 'night-shift nurses', 'that waste food', 'without clean water', 'with no steady power', 'using only a phone', 'on a zero budget', 'built in a week', 'that works offline', 'for everyone'];
 const MG_START = { 0: [150, 262], 4: [330, 262], 7: [520, 262] };
 const PARTNERS = ['KSUM', 'mulearn', 'unstop', 'iedc', 'fulva', 'uxshots', 'samrambhak', 'varsya'];
+const GROUPS = ['Participation support', 'Judges and mentors', 'Programme', 'Food', 'Media', 'Games'];
 const TEAM = [
-  { name: 'Sruthi G S', role: 'University Representative', initials: 'SG' },
-  { name: '[NAME]', role: '[ROLE]', initials: '?', ph: true },
-  { name: '[NAME]', role: '[ROLE]', initials: '?', ph: true },
-  { name: '[NAME]', role: '[ROLE]', initials: '?', ph: true }
+  { name: 'Serene', role: 'Participation support', grp: 'Participation support', initials: 'SE' },
+  { name: 'Bhuvanya', role: 'Participation support', grp: 'Participation support', initials: 'BH' },
+  { name: 'Harii', role: 'Participation support', grp: 'Participation support', initials: 'HA' },
+  { name: 'Aabish', role: 'Participation support', grp: 'Participation support', initials: 'AA' },
+  { name: 'Aysha Shafeek', role: 'Participation support', grp: 'Participation support', initials: 'AS' },
+  { name: 'Jewelna', role: 'Participation support', grp: 'Participation support', initials: 'JE' },
+  { name: 'Lakshmi', role: 'Judges and mentors', grp: 'Judges and mentors', initials: 'LA' },
+  { name: 'Sanvya', role: 'Judges and mentors', grp: 'Judges and mentors', initials: 'SA' },
+  { name: 'Flency', role: 'Judges and mentors', grp: 'Judges and mentors', initials: 'FL' },
+  { name: 'Malavika S', role: 'Judges and mentors', grp: 'Judges and mentors', initials: 'MS' },
+  { name: 'Asiya', role: 'Judges and mentors', grp: 'Judges and mentors', initials: 'AS' },
+  { name: 'Jonathan', role: 'Programme', grp: 'Programme', initials: 'JO' },
+  { name: 'Surya', role: 'Programme', grp: 'Programme', initials: 'SU' },
+  { name: 'Neil Nixon', role: 'Programme', grp: 'Programme', initials: 'NN' },
+  { name: 'Revathi', role: 'Programme', grp: 'Programme', initials: 'RE' },
+  { name: 'Athira', role: 'Programme', grp: 'Programme', initials: 'AT' },
+  { name: 'Advait', role: 'Programme', grp: 'Programme', initials: 'AD' },
+  { name: 'Stanes Wilson', role: 'Programme', grp: 'Programme', initials: 'SW' },
+  { name: 'Dannn', role: 'Food', grp: 'Food', initials: 'DA' },
+  { name: 'Adarsh', role: 'Food', grp: 'Food', initials: 'AD' },
+  { name: 'Aurora Atlas', role: 'Food', grp: 'Food', initials: 'AA' },
+  { name: 'Fidha Farook', role: 'Media', grp: 'Media', initials: 'FF' },
+  { name: 'Minha', role: 'Media', grp: 'Media', initials: 'MI' },
+  { name: 'Fasna', role: 'Media', grp: 'Media', initials: 'FA' },
+  { name: 'Steve Vijay', role: 'Media', grp: 'Media', initials: 'SV' },
+  { name: 'Dilu Shaaz', role: 'Media', grp: 'Media', initials: 'DS' },
+  { name: 'Anupam', role: 'Games', grp: 'Games', initials: 'AN' },
+  { name: 'Siddharth', role: 'Games', grp: 'Games', initials: 'SI' },
+  { name: 'Felizya Shenil', role: 'Games', grp: 'Games', initials: 'FS' }
 ];
 
 const JUDGES = [
@@ -190,7 +216,7 @@ class App extends React.Component {
     sl: { a: 62, b: 38, c: 50 },
     mg: initMagnets(), mtop: null,
     pa: 0, fl: {}, name: '', tear: false, tilt: [0, 0],
-    jf: 'all', jsel: null, jrev: {}, jcopied: '', jorder: JUDGES.map((j) => j.id)
+    tf: 'all', jf: 'all', jsel: null, jrev: {}, jcopied: '', jorder: JUDGES.map((j) => j.id)
   };
 
   componentDidMount() {
@@ -557,7 +583,7 @@ class App extends React.Component {
     const tcard = stop.k === 'card' ? CARDS.find((c) => c.id === stop.id) : null;
     let bar;
     if (s.tour) {
-      let title = 'Welcome to the board', body = 'Hult Prize UCEK is a student-led organization dedicated to fostering innovation and entrepreneurship among students. Watch the highlights.';
+      let title = 'Welcome to the board', body = 'Hult Prize JEC is a student-led organization dedicated to fostering innovation and entrepreneurship among students. Watch the highlights.';
       if (tcard) { title = tcard.title; body = tcard.short; }
       if (stop.k === 'lantern') { title = 'Light the Lantern'; body = 'The board goes dark and a light sweeps across it. Five sparks are hidden here, and the light shows where.'; }
       if (stop.k === 'yours') { title = 'Your turn'; body = 'Type a dream in the box below. It lands on the board and gets tied to its nearest neighbour.'; }
@@ -630,10 +656,15 @@ class App extends React.Component {
       return { name: name, on: on, fx: on ? 6 : 1, mh: on ? 200 : 64, fs: on ? 44 : 22, dd: on ? 'flex' : 'none', bg: t.cards[i % 4], pick: () => this.setState({ pa: i }) };
     });
 
-    const team = TEAM.map((m, i) => ({
-      name: m.name, role: m.role, initials: m.initials, bg: t.cards[i % 4], bstyle: m.ph ? 'dashed' : 'solid',
-      deg: s.fl[i] ? 180 : 0, tilt: [-1.5, 1, -0.8, 1.6][i % 4],
-      flip: () => this.setState((p) => ({ fl: Object.assign({}, p.fl, { [i]: !p.fl[i] }) }))
+    const tfilters = ['all'].concat(GROUPS).map((g) => ({
+      label: g === 'all' ? 'Everyone · ' + TEAM.length : g + ' · ' + TEAM.filter((m) => m.grp === g).length,
+      bg: s.tf === g ? t.ink : 'transparent', fg: s.tf === g ? t.bg : t.ink, on: s.tf === g,
+      pick: () => this.setState({ tf: g })
+    }));
+    const team = TEAM.map((m, i) => ({ m: m, i: i })).filter((x) => s.tf === 'all' || x.m.grp === s.tf).map((x, k) => ({
+      name: x.m.name, role: x.m.role, initials: x.m.initials, bg: t.cards[GROUPS.indexOf(x.m.grp) % 4], bstyle: 'solid',
+      deg: s.fl[x.i] ? 180 : 0, tilt: [-1.5, 1, -0.8, 1.6][k % 4],
+      flip: () => this.setState((p) => ({ fl: Object.assign({}, p.fl, { [x.i]: !p.fl[x.i] }) }))
     }));
 
     const jart = (j) => art({ ax: j.ax, ay: j.ay, c1: j.c1, c2: j.c2 }, j.tint);
@@ -704,7 +735,7 @@ class App extends React.Component {
       magSentence: sentence || 'Drag words into the strip below to build a pitch.',
       mgShuffle: () => this.mgScatter(false), mgClear: () => this.mgScatter(true),
       mgPin: () => { const x = this.sentence(); if (x) this.addDreamHere(x.replace(/\.$/, '')); else this.say('Put a few words in the strip first.'); },
-      backers: backers, jud: jud, team: team,
+      backers: backers, jud: jud, team: team, tfilters: tfilters,
       name: s.name, setName: (e) => this.setState({ name: e.target.value }),
       ticketName: s.name.trim() || 'Your name',
       tilt: { rx: s.tilt[0].toFixed(1), ry: s.tilt[1].toFixed(1) },
@@ -724,7 +755,7 @@ class App extends React.Component {
   }
 
   render() {
-    const { t, modes, w, bar, marquee, boardDown, boardMove, boardUp, boardDouble, stop, closeDrawer, toggleThreads, toggleLantern, startTour, stopTour, skipCd, tourNext, tourPrev, tourPlay, draft, draftLeft, setDraft, dropDream, deck, deckMove, deckUp, deckPass, deckPin, deckCount, pinnedList, pinnedCount, noPinned, road, sl, persona, magnets, mgMove, mgUp, magSentence, mgShuffle, mgClear, mgPin, backers, jud, team, name, setName, ticketName, tilt, tiltMove, tiltEnd, toggleTear, tearLabel, stubTf, stubOp } = this.renderVals();
+    const { t, modes, w, bar, marquee, boardDown, boardMove, boardUp, boardDouble, stop, closeDrawer, toggleThreads, toggleLantern, startTour, stopTour, skipCd, tourNext, tourPrev, tourPlay, draft, draftLeft, setDraft, dropDream, deck, deckMove, deckUp, deckPass, deckPin, deckCount, pinnedList, pinnedCount, noPinned, road, sl, persona, magnets, mgMove, mgUp, magSentence, mgShuffle, mgClear, mgPin, backers, jud, team, tfilters, name, setName, ticketName, tilt, tiltMove, tiltEnd, toggleTear, tearLabel, stubTf, stubOp } = this.renderVals();
     return (
 <div id="top" style={st(`background: ${t.bg}; color: ${t.ink}; font-family: 'DM Sans', system-ui, sans-serif; min-height: 100%; overflow-x: clip`)}>
 
@@ -732,7 +763,7 @@ class App extends React.Component {
 <div style={st(`max-width: 1360px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px`)}>
 <a href="#top" style={st(`display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; letter-spacing: -0.02em`)}>
 <span style={st(`width: 34px; height: 34px; border-radius: 50%; background: ${t.a1}; color: ${t.onA1}; display: grid; place-items: center; font-size: 18px`)}>H</span>
-Hult Prize UCEK
+Hult Prize JEC
 </a>
 <nav aria-label="Sections" style={st(`display: flex; flex-wrap: wrap; gap: 6px 18px; margin-left: auto; font-size: 15px; font-weight: 500`)}>
 <a href="#board" style={st(`text-decoration: none`)}>Board</a>
@@ -763,7 +794,7 @@ Vision board · {pinnedCount}
 <div style={st(`max-width: 1360px; margin: 0 auto`)}>
 <p style={st(`position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)`)}>This interactive board uses mouse and touch. The same content is available in the sections below.</p>
 <div style={st(`display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 24px; padding-bottom: 16px`)}>
-<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>Student-led · University College of Engineering, Kariavattom</p>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>Student-led · Jyothi Engineering College, Shoranur</p>
 <p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.a2}`)}>Move the cards · double-click to drop your dream</p>
 </div>
 
@@ -778,12 +809,12 @@ Vision board · {pinnedCount}
 </svg>
 
 <div style={st(`position: absolute; left: -350px; top: -190px; width: 700px; text-align: center; pointer-events: none`)}>
-<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: ${t.mute}`)}>Hult Prize · UCEK</p>
+<p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: ${t.mute}`)}>Hult Prize · JEC</p>
 <h1 style={st(`margin-top: 12px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; letter-spacing: -0.045em; line-height: 0.88`)}>
 <span style={st(`display: block; font-size: 52px; font-weight: 500; letter-spacing: -0.02em`)}>Empowering</span>
 <span style={st(`display: block; font-size: 150px; color: ${t.a1}`)}>dreamers</span>
 </h1>
-<p style={st(`margin: 12px auto 0; max-width: 520px; font-size: 20px; line-height: 1.45; color: ${t.mute}`)}>Hult Prize UCEK is a student-led organization dedicated to fostering innovation and entrepreneurship among students.</p>
+<p style={st(`margin: 12px auto 0; max-width: 520px; font-size: 20px; line-height: 1.45; color: ${t.mute}`)}>Hult Prize JEC is a student-led organization dedicated to fostering innovation and entrepreneurship among students.</p>
 </div>
 
 {w.cards.map((c, __i) => (<React.Fragment key={__i}>
@@ -1163,25 +1194,30 @@ Vision board · {pinnedCount}
 <section id="team" style={st(`padding: 56px 24px 88px`)}>
 <div style={st(`max-width: 1280px; margin: 0 auto`)}>
 <div style={st(`display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px`)}>
-<h2 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 6.5vw, 84px); letter-spacing: -0.04em; line-height: 0.92`)}>Execom ’26</h2>
+<h2 style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(40px, 6.5vw, 84px); letter-spacing: -0.04em; line-height: 0.92`)}>The crew ’27</h2>
 <p style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>Tap a poster to flip it</p>
 </div>
-<div style={st(`margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px`)}>
+<div role="group" aria-label="Filter the crew" style={st(`margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center`)}>
+{tfilters.map((f, __i) => (<React.Fragment key={__i}>
+<button onClick={f.pick} aria-pressed={f.on} style={st(`border: 2px solid ${t.ink}; border-radius: 999px; padding: 9px 18px; font-size: 15px; font-weight: 700; background: ${f.bg}; color: ${f.fg}`)}>{f.label}</button>
+</React.Fragment>))}
+</div>
+<div style={st(`margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px`)}>
 {team.map((m, __i) => (<React.Fragment key={__i}>
-<button onClick={m.flip} aria-label={`Flip the card for ${m.name}`} style={st(`display: block; width: 100%; height: 380px; padding: 0; border: 0; background: transparent; perspective: 1100px; text-align: left; color: ${t.ink}`)}>
+<button onClick={m.flip} aria-label={`Flip the card for ${m.name}`} style={st(`display: block; width: 100%; height: 270px; padding: 0; border: 0; background: transparent; perspective: 1100px; text-align: left; color: ${t.ink}`)}>
 <span style={st(`display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateY(${m.deg}deg) rotate(${m.tilt}deg); transition: transform .7s cubic-bezier(.3,.8,.3,1)`)}>
 <span style={st(`position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 22px; border-radius: 28px; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: ${m.bg}; color: ${t.cardInk}; border: 1px ${m.bstyle} ${t.line}`)}>
-<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase`)}>Execom ’26</span>
-<span style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 130px; letter-spacing: -0.06em; line-height: 0.8`)}>{m.initials}</span>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase`)}>Crew ’27</span>
+<span style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 84px; letter-spacing: -0.06em; line-height: 0.8`)}>{m.initials}</span>
 <span style={st(`display: block`)}>
-<span style={st(`display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.03em; line-height: 1.05`)}>{m.name}</span>
+<span style={st(`display: block; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; line-height: 1.05`)}>{m.name}</span>
 <span style={st(`display: block; margin-top: 4px; font-size: 14px`)}>{m.role}</span>
 </span>
 </span>
 <span style={st(`position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 22px; border-radius: 28px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: rotateY(180deg); background: ${t.surface}; border: 2px solid ${t.ink}`)}>
 <span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: ${t.mute}`)}>About {m.name}</span>
 <span style={st(`font-size: 16px; line-height: 1.5`)}>[ADD A SHORT BIO]</span>
-<span style={st(`display: block; font-size: 14px; line-height: 1.6; color: ${t.mute}`)}>[LINKEDIN]<br />[EMAIL]</span>
+<span style={st(`display: block; font-size: 14px; line-height: 1.6; color: ${t.mute}`)}>{m.role} team · Hult Prize JEC</span>
 </span>
 </span>
 </button>
@@ -1207,9 +1243,9 @@ Vision board · {pinnedCount}
 <div onPointerMove={tiltMove} onPointerLeave={tiltEnd} style={st(`flex: 1 1 420px; min-width: 0; display: grid; place-items: center; perspective: 1000px; padding: 20px 0`)}>
 <div style={st(`display: flex; width: min(520px, 100%); transform: rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg); transition: transform .15s ease-out; transform-style: preserve-3d`)}>
 <div style={st(`flex: 1 1 auto; min-width: 0; min-height: 250px; border-radius: 22px 0 0 22px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: ${t.a1}; color: ${t.onA1}; box-shadow: 0 24px 50px rgba(0,0,0,0.3)`)}>
-<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase`)}>Admit one · Hult Prize UCEK</span>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase`)}>Admit one · Hult Prize JEC</span>
 <span style={st(`font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(30px, 5vw, 46px); letter-spacing: -0.04em; line-height: 0.95; text-transform: uppercase; overflow-wrap: anywhere`)}>{ticketName}</span>
-<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase`)}>[EVENT DATE] · [VENUE]</span>
+<span style={st(`font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase`)}>5–6 January 2027 · Jyothi Engineering College, Shoranur</span>
 </div>
 <div style={st(`flex: none; width: 92px; border-radius: 0 22px 22px 0; border-left: 3px dashed ${t.bg}; padding: 16px; display: grid; place-items: center; background: ${t.a1}; color: ${t.onA1}; transform: ${stubTf}; transform-origin: 0 100%; opacity: ${stubOp}; transition: transform .6s cubic-bezier(.3,.8,.3,1), opacity .6s ease; box-shadow: 0 24px 50px rgba(0,0,0,0.3)`)}>
 <span style={st(`writing-mode: vertical-rl; transform: rotate(180deg); font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap`)}>No. 001 · [SEAT]</span>
@@ -1217,7 +1253,7 @@ Vision board · {pinnedCount}
 </div>
 </div>
 </div>
-<p style={st(`max-width: 1280px; margin: 48px auto 0; font-size: 14px; color: ${t.mute}`)}>Hult Prize UCEK · University College of Engineering, Kariavattom, Thiruvananthapuram</p>
+<p style={st(`max-width: 1280px; margin: 48px auto 0; font-size: 14px; color: ${t.mute}`)}>Hult Prize JEC · Jyothi Engineering College, Shoranur</p>
 </footer>
 
 </div>
